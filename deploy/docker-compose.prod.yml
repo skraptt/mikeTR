@@ -69,6 +69,9 @@ services:
       # Background workers (uploads, conversions, the daily statute check)
       # run in a worker thread inside this container.
       - WORKERS_MODE=thread
+      # Two upload loops are plenty for a few users; every idle loop is
+      # extra polling egress on the Supabase free plan.
+      - UPLOAD_PROCESSING_CONCURRENCY=2
     depends_on:
       ollama-pull:
         condition: service_completed_successfully

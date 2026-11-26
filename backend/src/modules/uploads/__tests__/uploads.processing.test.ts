@@ -12,6 +12,7 @@ import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { diagnosticErrorTags } from "../../../lib/observability/sentryPrivacy";
+import { notifyUploadQueued } from "../../../lib/workerSignals";
 
 const mocks = vi.hoisted(() => ({
   deleteFile: vi.fn(),
@@ -868,6 +869,53 @@ describe("upload processing", () => {
     }
   });
 
+  it("backs idle claim loops off to 15 s and wakes them when an upload is queued", async () => {
+    vi.useFakeTimers();
+    const db = fakeDb();
+    db.rpc.mockResolvedValue({ data: null, error: null });
+    mocks.createServerSupabase.mockReturnValue(db);
+    // Loop 0 also runs the cleanup, which waits on real file I/O that fake
+    // timers do not advance; follow the other loop.
+    const claimsOf = (workerId: string) =>
+      db.rpc.mock.calls.filter(
+        ([name, args]) =>
+          name === "claim_upload_processing_job" &&
+          (args as { target_worker_id: string }).target_worker_id === workerId,
+      ).length;
+
+    const stop = startUploadProcessingWorkers({
+      concurrency: 2,
+      maxRunningPerUser: 1,
+    });
+    try {
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      const workerIds = [
+        ...new Set(
+          db.rpc.mock.calls
+            .filter(([name]) => name === "claim_upload_processing_job")
+            .map(([, args]) => (args as { target_worker_id: string }).target_worker_id),
+        ),
+      ];
+      const worker = workerIds.reduce((a, b) => (claimsOf(a) >= claimsOf(b) ? a : b));
+      // 1, 2, 4, 8 s then every 15 s: ~43 polls in ten minutes, not 600.
+      expect(claimsOf(worker)).toBeGreaterThan(30);
+      expect(claimsOf(worker)).toBeLessThan(50);
+
+      const before = claimsOf(worker);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(claimsOf(worker)).toBe(before);
+      notifyUploadQueued();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(claimsOf(worker)).toBe(before + 1);
+      // The wake also resets the backoff: the next poll comes after 1 s.
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(claimsOf(worker)).toBe(before + 2);
+    } finally {
+      stop();
+      vi.useRealTimers();
+    }
+  });
+
   it("reports a claim loop that fails every tick once, with its code, and backs off (MIKE-BACKEND-K)", async () => {
     vi.useFakeTimers();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -926,8 +974,9 @@ describe("upload processing", () => {
         expect.stringMatching(/^\[upload-worker\] iteration recovered after \d+ consecutive failure/),
       );
 
+      // Recovered loops poll at the idle pace (up to 15 s apart).
       claimError = missingRpc;
-      await vi.advanceTimersByTimeAsync(2_000);
+      await vi.advanceTimersByTimeAsync(16_000);
       expect(reports()).toHaveLength(2);
     } finally {
       stop();

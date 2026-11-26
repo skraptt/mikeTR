@@ -11,11 +11,13 @@ import "./instrument";
 import { parentPort } from "node:worker_threads";
 import { startAllWorkers, stopAllWorkers } from "./workerRuntime";
 import { flushSentry, reportError } from "./lib/observability/sentry";
+import { handleWorkerSignal } from "./lib/workerSignals";
 
 startAllWorkers();
 console.log("[worker-thread] background workers started");
 
 parentPort?.on("message", (message: unknown) => {
+    if (handleWorkerSignal(message)) return;
     if (message === "shutdown") {
         void stopAllWorkers()
             .catch((err) => {

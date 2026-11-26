@@ -45,6 +45,7 @@ import {
   versionStorageKey,
 } from "../../lib/storage";
 import { createServerSupabase, type Db } from "../../lib/supabase";
+import { onUploadQueued } from "../../lib/workerSignals";
 import { UPLOAD_VERIFICATION_LEASE_SECONDS } from "./uploads.manifest";
 
 type UploadSessionRow = {
@@ -93,6 +94,14 @@ type UploadJobRow = {
 export const UPLOAD_JOB_MAX_ATTEMPTS = 3;
 export const UPLOAD_JOB_LEASE_SECONDS = 30 * 60;
 const UPLOAD_WORKER_POLL_MS = 1_000;
+/**
+ * Ceiling for the poll interval while the queue stays empty. Each idle poll
+ * is one RPC round trip, and on a hosted Supabase that is billed egress:
+ * eight loops at 1 s were ~550 MB a day doing nothing. A queued upload wakes
+ * the loops through workerSignals, so the ceiling only delays uploads queued
+ * by another process.
+ */
+const UPLOAD_WORKER_IDLE_MAX_MS = 15_000;
 /** Ceiling for the idle poll interval while every iteration keeps failing. */
 const UPLOAD_WORKER_MAX_BACKOFF_MS = 30_000;
 const UPLOAD_WORKER_HEARTBEAT_MS = 60_000;
@@ -1183,6 +1192,10 @@ function startUploadProcessingWorker(options: {
   let stopped = false;
   let timer: NodeJS.Timeout | null = null;
   let lastCleanupAt = 0;
+  let idleDelay = UPLOAD_WORKER_POLL_MS;
+  // True only while sleeping after an empty claim: a wake never cuts short a
+  // failure backoff or doubles up a running tick.
+  let idleWait = false;
   const failures = options.failures;
 
   const schedule = (delay: number) => {
@@ -1191,8 +1204,17 @@ function startUploadProcessingWorker(options: {
     timer.unref();
   };
 
+  const stopListening = onUploadQueued(() => {
+    idleDelay = UPLOAD_WORKER_POLL_MS;
+    if (!idleWait || stopped) return;
+    idleWait = false;
+    if (timer) clearTimeout(timer);
+    schedule(0);
+  });
+
   const tick = async () => {
     if (stopped) return;
+    idleWait = false;
     try {
       const db = createServerSupabase();
       if (options.runCleanup && Date.now() - lastCleanupAt >= 60_000) {
@@ -1209,11 +1231,14 @@ function startUploadProcessingWorker(options: {
       );
       if (!jobId) {
         failures.success();
-        schedule(UPLOAD_WORKER_POLL_MS);
+        idleWait = true;
+        schedule(idleDelay);
+        idleDelay = Math.min(idleDelay * 2, UPLOAD_WORKER_IDLE_MAX_MS);
         return;
       }
       await processUploadJob(db, jobId, workerId);
       failures.success();
+      idleDelay = UPLOAD_WORKER_POLL_MS;
       schedule(0);
     } catch (thrown) {
       // Nothing above this loop: an error here means claiming or the job
@@ -1236,6 +1261,7 @@ function startUploadProcessingWorker(options: {
   schedule(0);
   return () => {
     stopped = true;
+    stopListening();
     if (timer) clearTimeout(timer);
   };
 }

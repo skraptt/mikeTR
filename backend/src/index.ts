@@ -8,6 +8,7 @@ import { enforceDocumentLifecycleMigration } from "./lib/dbq/lifecycleGuard";
 import { manifestPublicKey } from "./lib/manifestSigning";
 import { validateRuntimeConfiguration } from "./lib/runtimeConfig";
 import { startAllWorkers, stopAllWorkers } from "./workerRuntime";
+import { setWorkerSignalForwarder } from "./lib/workerSignals";
 import { reportError } from "./lib/observability/sentry";
 import {
   closeHttpServer,
@@ -72,6 +73,7 @@ function spawnWorkerThread(): void {
   workerThread = new ThreadWorker(entry, {
     execArgv: isTs ? ["--require", "tsx/cjs"] : [],
   });
+  setWorkerSignalForwarder((signal) => workerThread?.postMessage(signal));
   workerThread.on("error", (err) => {
     // An uncaught throw inside the thread. The thread's own Sentry client
     // reports it with the real stack and job context; what arrives here is

@@ -27,6 +27,7 @@ import {
   StorageOperationError,
 } from "../../lib/storage";
 import type { Db } from "../../lib/supabase";
+import { notifyUploadQueued } from "../../lib/workerSignals";
 import {
   uploadSessionExpiresAt,
   UPLOAD_URL_TTL_SECONDS,
@@ -240,6 +241,7 @@ async function queueFileProcessing(
   if (typeof data !== "string" || !data) {
     throw new Error("Upload processing job was not created");
   }
+  notifyUploadQueued();
   return data;
 }
 
