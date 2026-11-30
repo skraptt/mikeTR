@@ -9,21 +9,21 @@ const { createHash } = require("node:crypto");
 const { spawn } = require("node:child_process");
 const { performance } = require("node:perf_hooks");
 const { stackPaths, dataPaths } = require("./config");
-const { MODELS, chooseStarterModel, RUNTIME, OLLAMA_URL } = require("./model-catalog");
+const { MODELS, EMBEDDING_MODEL, chooseStarterModel, RUNTIME, OLLAMA_URL } = require("./model-catalog");
 
 const MESSAGES = {
-  hardware: "Local AI requires an Apple Silicon Mac with macOS 14 or newer and at least 8 GB of memory. You can continue without a local model.",
-  space: "There is not enough free disk space to download this model. Free some space and try again.",
-  runtime: "The local AI runtime is missing or unavailable. Install the complete Mike Mac app and try again.",
-  port: "Another application is using Mike's local AI port. Close the other Mike instance and try again.",
-  startup: "The local AI runtime could not start. Restart Mike and try again.",
-  stopped: "The local AI runtime stopped. Try again or restart Mike.",
-  download: "The model download could not finish. Check your connection and try again; downloaded parts will be reused.",
-  timeout: "The local model took too long to respond. Close other memory-intensive apps and try again.",
-  digest: "The downloaded model does not match this version of Mike's approved model. Update Mike before trying again.",
-  verify: "The model downloaded but could not answer a test request. Close other memory-intensive apps and try again.",
-  benchmark: "The local performance check could not finish. Try again when your Mac is less busy.",
-  storage: "Mike could not save the local model's status. Check available disk space and try again.",
+  hardware: "Yerel yapay zekâ için macOS 14 veya üstü, Apple Silicon işlemcili ve en az 8 GB belleği olan bir Mac gerekir. Yerel model olmadan da devam edebilirsiniz.",
+  space: "Modeli indirmek için yeterli boş disk alanı yok. Biraz yer açıp tekrar deneyin.",
+  runtime: "Yerel yapay zekâ bileşeni eksik ya da kullanılamıyor. mikeTR uygulamasını yeniden kurup tekrar deneyin.",
+  port: "mikeTR'nin yerel yapay zekâ bağlantı noktasını başka bir uygulama kullanıyor. Açık olan diğer mikeTR'yi kapatıp tekrar deneyin.",
+  startup: "Yerel yapay zekâ başlatılamadı. mikeTR'yi yeniden başlatıp tekrar deneyin.",
+  stopped: "Yerel yapay zekâ durdu. Tekrar deneyin ya da mikeTR'yi yeniden başlatın.",
+  download: "Model indirmesi tamamlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin; inen kısımlar yeniden kullanılır.",
+  timeout: "Yerel model çok geç cevap verdi. Belleği yoğun kullanan diğer uygulamaları kapatıp tekrar deneyin.",
+  digest: "İnen model, bu mikeTR sürümünün onaylı modeliyle eşleşmiyor. mikeTR'yi güncelleyip tekrar deneyin.",
+  verify: "Model indi ama deneme sorusuna cevap veremedi. Belleği yoğun kullanan diğer uygulamaları kapatıp tekrar deneyin.",
+  benchmark: "Performans ölçümü tamamlanamadı. Mac'iniz daha az meşgulken tekrar deneyin.",
+  storage: "mikeTR yerel modelin durumunu kaydedemedi. Boş disk alanını kontrol edip tekrar deneyin.",
 };
 class ModelError extends Error {
   constructor(code) { super(MESSAGES[code]); this.code = code; }
@@ -73,6 +73,9 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
   const runtimeDir = deps.runtimeDir || path.join(stackPaths(app).bin, "ollama");
   const executable = path.join(runtimeDir, "ollama");
   const manifestFile = () => path.join(modelsDir, "manifests", "registry.ollama.ai", "library", "qwen3.5", MODEL.tag.split(":")[1]);
+  // mikeTR: one download covers the chat model and the statute-search
+  // embedding model (EMBEDDING_MODEL); progress and disk checks count both.
+  const totalBytes = () => MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes;
   let child = null;
   let childStopping = false;
   let operation = null;
@@ -81,7 +84,7 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
   let stopped = false;
   let lastEmission = 0;
   let snapshot = { state: "not-installed", modelId: MODEL.id, modelName: MODEL.name,
-    downloadBytes: MODEL.downloadBytes, completedBytes: 0, progress: 0,
+    downloadBytes: MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes, completedBytes: 0, progress: 0,
     error: null, hardware: null, benchmark: null };
 
   function view() {
@@ -110,10 +113,10 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
     // directory or file symlinks when estimating retained download space.
     try {
       if (!(await deps.lstat(modelsDir)).isDirectory() || !(await deps.lstat(blobsDir)).isDirectory())
-        return MODEL.downloadBytes;
-    } catch { return MODEL.downloadBytes; }
+        return totalBytes();
+    } catch { return totalBytes(); }
     let retainedBytes = 0;
-    for (const layer of MODEL.layers) {
+    for (const layer of [...MODEL.layers, ...EMBEDDING_MODEL.layers]) {
       let allocated = 0;
       for (const suffix of ["", "-partial"]) {
         try {
@@ -129,7 +132,7 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
       }
       retainedBytes += allocated;
     }
-    return Math.max(0, MODEL.downloadBytes - retainedBytes);
+    return Math.max(0, totalBytes() - retainedBytes);
   }
 
   async function hardware() {
@@ -140,10 +143,10 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
       && Number.parseInt(deps.release, 10) >= 23 && deps.memoryBytes >= MODEL.minimumMemoryBytes;
     const recommendation = !supported ? MESSAGES.hardware
       : deps.memoryBytes < MODEL.recommendedMemoryBytes
-        ? "16 GB of memory is recommended. On this Mac, close other apps and expect slower responses."
+        ? "16 GB bellek önerilir. Bu Mac'te diğer uygulamaları kapatın; cevaplar daha yavaş gelebilir."
         : MODEL.tag.endsWith(":2b")
-          ? "The 2B starter model is selected. Start with basic drafting and extraction; check its work and measure performance locally."
-          : "Your existing 4B model selection is retained. Performance is measured locally after download.";
+          ? "Küçük başlangıç modeli (2B) seçildi. Basit taslak ve bilgi çıkarma işleriyle başlayın; cevaplarını kontrol edin."
+          : "Daha önce seçtiğiniz 4B model korunuyor. Performans indirmeden sonra bu Mac'te ölçülür.";
     const remainingBytes = await remainingDownloadBytes();
     return { platform: deps.platform, arch: deps.arch, memoryBytes: deps.memoryBytes,
       freeDiskBytes, remainingDownloadBytes: remainingBytes,
@@ -230,7 +233,7 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
     Object.assign(env, { OLLAMA_HOST: "127.0.0.1:42816", OLLAMA_MODELS: modelsDir,
       OLLAMA_NO_CLOUD: "1", OLLAMA_DEBUG: "0", OLLAMA_DEBUG_LOG_REQUESTS: "0",
       OLLAMA_NOHISTORY: "1", OLLAMA_CONTEXT_LENGTH: String(contextLength()),
-      OLLAMA_NUM_PARALLEL: "1", OLLAMA_MAX_LOADED_MODELS: "1", OLLAMA_KEEP_ALIVE: "5m" });
+      OLLAMA_NUM_PARALLEL: "1", OLLAMA_MAX_LOADED_MODELS: "2", OLLAMA_KEEP_ALIVE: "5m" });
     update({ state: "starting", error: null });
     let launchFailed = false;
     const owned = deps.spawn(executable, ["serve"], { cwd: runtimeDir, env, detached: true, stdio: "ignore" });
@@ -299,7 +302,7 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
       let saved;
       try { saved = await readSmallJson(stateFile); } catch { /* first launch */ }
       MODEL = MODELS.find((model) => model.id === saved?.modelId) || MODEL;
-      update({ modelId: MODEL.id, modelName: MODEL.name, downloadBytes: MODEL.downloadBytes, hardware: await hardware() });
+      update({ modelId: MODEL.id, modelName: MODEL.name, downloadBytes: totalBytes(), hardware: await hardware() });
       if (!saved) return;
       snapshot.benchmark = safeBenchmark(saved.benchmark);
       if (saved.manifestDigest !== MODEL.digest || !(await ownedManifestMatches())) return;
@@ -309,13 +312,20 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
         await startRuntime(signal);
         await verifyModel(signal);
         checkAbort(signal);
-        update({ state: "ready", completedBytes: MODEL.downloadBytes, progress: 1, error: null });
+        update({ state: "ready", completedBytes: totalBytes(), progress: 1, error: null });
       });
     })().catch(() => { update({ state: "error", error: MESSAGES.storage }); });
     return initialization;
   }
 
-  async function pull(signal) {
+  async function embeddingInstalled(signal) {
+    const tags = await jsonRequest("/api/tags", undefined, signal);
+    const name = `${EMBEDDING_MODEL.tag}:latest`;
+    const installed = tags.models?.find((model) => model.name === name || model.model === name);
+    return installed?.digest === EMBEDDING_MODEL.digest;
+  }
+
+  async function pull(signal, model = MODEL, offsetBytes = 0) {
     const controller = new AbortController();
     const abort = () => controller.abort(signal.reason);
     signal.addEventListener("abort", abort, { once: true });
@@ -330,19 +340,19 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
       if (part.error) throw new ModelError("download");
       if (part.status === "success") success = true;
       if (typeof part.digest === "string" && /^sha256:[a-f0-9]{64}$/.test(part.digest)
-        && Number.isFinite(part.total) && part.total >= 0 && part.total <= MODEL.downloadBytes
+        && Number.isFinite(part.total) && part.total >= 0 && part.total <= model.downloadBytes
         && Number.isFinite(part.completed) && part.completed >= 0) {
         if (!layers.has(part.digest) && layers.size >= 16) throw new ModelError("download");
         layers.set(part.digest, Math.min(part.total, part.completed));
-        const completedBytes = Math.min(MODEL.downloadBytes, [...layers.values()].reduce((a, b) => a + b, 0));
-        update({ completedBytes, progress: Math.min(0.99, completedBytes / MODEL.downloadBytes) }, true);
+        const completedBytes = offsetBytes + Math.min(model.downloadBytes, [...layers.values()].reduce((a, b) => a + b, 0));
+        update({ completedBytes, progress: Math.min(0.99, completedBytes / totalBytes()) }, true);
       }
     };
     try {
       checkAbort(signal);
       resetStall();
       const response = await deps.fetch(`${OLLAMA_URL}/api/pull`, { method: "POST",
-        headers: { "content-type": "application/json" }, body: JSON.stringify({ model: MODEL.tag, stream: true }), signal: controller.signal });
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ model: model.tag, stream: true }), signal: controller.signal });
       if (!response.ok || !response.body) throw new ModelError("download");
       let buffer = "";
       const decoder = new TextDecoder();
@@ -384,11 +394,18 @@ function createModelManager(app, { onStatus = () => {}, _dependencies = {} } = {
       }
       await verifyModel(signal);
       checkAbort(signal);
+      if (!(await embeddingInstalled(signal))) {
+        update({ state: "downloading", completedBytes: MODEL.downloadBytes,
+          progress: MODEL.downloadBytes / totalBytes() });
+        await pull(signal, EMBEDDING_MODEL, MODEL.downloadBytes);
+        if (!(await embeddingInstalled(signal))) throw new ModelError("digest");
+      }
+      checkAbort(signal);
       verified = true;
       await save();
       const currentHardware = await hardware();
       checkAbort(signal);
-      update({ state: "ready", completedBytes: MODEL.downloadBytes, progress: 1, error: null,
+      update({ state: "ready", completedBytes: totalBytes(), progress: 1, error: null,
         hardware: currentHardware });
     });
   }

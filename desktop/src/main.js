@@ -560,7 +560,16 @@ function localStackAvailable() {
 async function connectOrExplain() {
   if (!win) return;
   if (needsFirstRunChoice()) return void (await win.loadFile(WELCOME_PAGE));
-  if (localMode()) return startLocalAndLoad();
+  if (localMode()) {
+    // mikeTR: the first local launch offers the free local model once; after
+    // that the page stays one menu click away (mikeTR → Yerel yapay zekâ…).
+    // --local (automation) skips the offer.
+    if (!process.argv.includes("--local") && !loadSettings().localModelOffered) {
+      saveSettings({ mode: "local", localModelOffered: true });
+      return showLocalModelPage();
+    }
+    return startLocalAndLoad();
+  }
   if (await serverReachable(serverUrl())) {
     await win.loadURL(serverUrl());
   } else {
@@ -589,7 +598,7 @@ function localModels() {
         if (win && !win.webContents.isDestroyed() && isShellPage(win.webContents.getURL())) {
           win.webContents.send("mike:local-model-status", state);
           if (state.state === "starting" || state.state === "verifying") {
-            win.webContents.send("mike:local-status", "Starting your local model…");
+            win.webContents.send("mike:local-status", "Yerel model başlatılıyor…");
           }
         }
       },
@@ -793,7 +802,7 @@ function buildMenu() {
           click: () => void showConnectPage(),
         },
         ...(localStackAvailable() ? [{
-          label: "Local AI…",
+          label: "Yerel yapay zekâ…",
           click: () => void showLocalModelPage(),
         }] : []),
         { type: "separator" },

@@ -5,7 +5,7 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const { createModelManager } = require("./model-manager");
-const { MODEL, SMALL_MODEL, RUNTIME, OLLAMA_URL, chooseStarterModel } = require("./model-catalog");
+const { MODEL, SMALL_MODEL, EMBEDDING_MODEL, RUNTIME, OLLAMA_URL, chooseStarterModel } = require("./model-catalog");
 
 // Exact official manifest bytes; changing whitespace changes the pinned digest.
 const SMALL_MANIFEST = '{"schemaVersion":2,"mediaType":"application/vnd.docker.distribution.manifest.v2+json","config":{"mediaType":"application/vnd.docker.container.image.v1+json","digest":"sha256:ee043a99abe5e8317272712ed08ee2993af1f7930d69aefa3eba562cdc2822bd","size":473},"layers":[{"mediaType":"application/vnd.ollama.image.model","digest":"sha256:b709d81508a078a686961de6ca07a953b895d9b286c46e17f00fb267f4f2d297","size":2741180928},{"mediaType":"application/vnd.ollama.image.license","digest":"sha256:9be69ef463066202c1b1bd299aaf42bad370a01ba4b40d293617859720776c17","size":11354},{"mediaType":"application/vnd.ollama.image.params","digest":"sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff","size":65}]}';
@@ -22,7 +22,9 @@ async function fixture(t, overrides = {}) {
   const calls = [], spawns = [], kills = [], states = [];
   let selectedModel = SMALL_MODEL;
   const behaviors = { tags: () => ({ models: [{ name: selectedModel.tag, digest: selectedModel.digest }] }),
-    smoke: () => ({ done: true, response: "READY" }), benchmark: () => syntheticResult, pull: null };
+    smoke: () => ({ done: true, response: "READY" }), benchmark: () => syntheticResult, pull: null,
+    // mikeTR: the statute-search model is already installed unless a test says otherwise.
+    embedding: true };
   const dependencies = {
     runtimeDir, platform: "darwin", arch: "arm64", release: "25.0.0", memoryBytes: 8 * 1024 ** 3,
     statfs: async () => ({ bavail: 20 * 1024 ** 3, bsize: 1 }),
@@ -37,7 +39,11 @@ async function fixture(t, overrides = {}) {
       const body = options.body && JSON.parse(options.body);
       calls.push({ url, ...options, body });
       if (url.endsWith("/api/version")) return json({ version: RUNTIME.version });
-      if (url.endsWith("/api/tags")) return json(behaviors.tags());
+      if (url.endsWith("/api/tags")) {
+        const listed = behaviors.tags();
+        return json({ ...listed, models: [...(listed.models ?? []), ...(behaviors.embedding
+          ? [{ name: `${EMBEDDING_MODEL.tag}:latest`, digest: EMBEDDING_MODEL.digest }] : [])] });
+      }
       if (url.endsWith("/api/generate")) return json(body.format ? behaviors.benchmark() : behaviors.smoke());
       if (url.endsWith("/api/pull")) {
         if (behaviors.pull) return behaviors.pull(options.signal);
@@ -66,7 +72,7 @@ async function fixture(t, overrides = {}) {
 test("selects the evaluated 2B starter for every supported Mac, regardless of memory", () => {
   for (const memoryGB of [8, 16, 32, 64, 128])
     assert.equal(chooseStarterModel(memoryGB * 1024 ** 3), SMALL_MODEL);
-  for (const model of [SMALL_MODEL, MODEL])
+  for (const model of [SMALL_MODEL, MODEL, EMBEDDING_MODEL])
     assert.equal(model.layers.reduce((bytes, layer) => bytes + layer.sizeBytes, 0), model.downloadBytes);
 });
 
@@ -75,7 +81,7 @@ test("a fresh Mac with more memory still installs the 2B starter with its 8K con
   const state = await f.manager.install();
   assert.equal(state.state, "ready");
   assert.equal(state.modelId, SMALL_MODEL.id);
-  assert.equal(state.downloadBytes, SMALL_MODEL.downloadBytes);
+  assert.equal(state.downloadBytes, SMALL_MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes);
   assert.equal(state.hardware.contextLength, 8192);
   assert.equal(f.spawns[0].options.env.OLLAMA_CONTEXT_LENGTH, "8192");
   assert.equal(f.calls.find((call) => call.url.endsWith("/api/pull")).body.model, SMALL_MODEL.tag);
@@ -86,7 +92,7 @@ test("checking a fresh install never starts a runtime or downloads weights", asy
   const state = await f.manager.status();
   assert.equal(state.state, "not-installed");
   assert.equal(state.modelId, SMALL_MODEL.id);
-  assert.equal(state.downloadBytes, 2741192820);
+  assert.equal(state.downloadBytes, 2741192820 + 1157673168);
   assert.equal(state.hardware.supported, true);
   assert.equal(f.calls.length, 0);
   assert.equal(f.spawns.length, 0);
@@ -118,7 +124,7 @@ test("unsupported hardware and insufficient disk space fail before spawning", as
   assert.match((await unsupported.manager.install()).error, /Apple Silicon/);
   assert.equal(unsupported.spawns.length, 0);
   const space = await fixture(t, { statfs: async () => ({ bavail: 100, bsize: 1 }) });
-  assert.match((await space.manager.install()).error, /free disk space/);
+  assert.match((await space.manager.install()).error, /boş disk alanı/);
   assert.equal(space.spawns.length, 0);
 });
 
@@ -138,7 +144,8 @@ test("retries a nearly complete download with only the remaining space plus rese
   partial = path.join(blobs, `sha256-${layer.digest}-partial`);
   f.behaviors.pull = () => {
     retained = Math.floor(2600000000 / 512) * 512;
-    available = 1500000000;
+    // mikeTR: room for the rest of the chat model, the embedding model and the reserve.
+    available = 2600000000;
     return new Response('{"error":"interrupted"}\n');
   };
   assert.equal((await f.manager.install()).state, "error");
@@ -146,7 +153,7 @@ test("retries a nearly complete download with only the remaining space plus rese
   f.behaviors.pull = null;
   const resumed = await f.manager.install();
   assert.equal(resumed.state, "ready");
-  assert.equal(resumed.hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes - retained);
+  assert.equal(resumed.hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes - retained);
   assert.ok(resumed.hardware.requiredFreeDiskBytes < available);
   assert.equal(f.calls.filter((call) => call.url.endsWith("/api/pull")).length, 2);
 });
@@ -159,7 +166,7 @@ test("does not mistake a preallocated sparse partial file for downloaded data", 
   try { await partial.truncate(SMALL_MODEL.layers[0].sizeBytes); } finally { await partial.close(); }
   const state = await f.manager.install();
   assert.equal(state.state, "error");
-  assert.match(state.error, /free disk space/);
+  assert.match(state.error, /boş disk alanı/);
   assert.equal(f.spawns.length, 0);
 });
 
@@ -173,7 +180,7 @@ test("never counts a completed and partial copy of the same layer twice", async 
   await fs.mkdir(blobs, { recursive: true });
   blob = path.join(blobs, `sha256-${SMALL_MODEL.layers[0].digest}`);
   const state = await f.manager.status();
-  assert.equal(state.hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes - retained);
+  assert.equal(state.hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes - retained);
 });
 
 test("ignores symlinked blobs when checking remaining space", async (t) => {
@@ -183,12 +190,12 @@ test("ignores symlinked blobs when checking remaining space", async (t) => {
   const otherFile = path.join(f.temp, "unrelated-file");
   await fs.writeFile(otherFile, "unrelated data");
   await fs.symlink(otherFile, path.join(blobs, `sha256-${SMALL_MODEL.layers[0].digest}-partial`));
-  assert.equal((await f.manager.status()).hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes);
+  assert.equal((await f.manager.status()).hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes);
 });
 
 test("refuses an occupied port without using or killing that daemon", async (t) => {
   const f = await fixture(t, { portAvailable: async () => false });
-  assert.match((await f.manager.install()).error, /using Mike's local AI port/);
+  assert.match((await f.manager.install()).error, /bağlantı noktasını/);
   assert.equal(f.calls.length, 0);
   assert.equal(f.spawns.length, 0);
   assert.equal(f.kills.length, 0);
@@ -197,7 +204,7 @@ test("refuses an occupied port without using or killing that daemon", async (t) 
 test("requires the pinned bundled runtime before starting", async (t) => {
   const f = await fixture(t);
   await fs.writeFile(path.join(f.runtimeDir, "runtime.json"), JSON.stringify({ version: "old" }));
-  assert.match((await f.manager.install()).error, /runtime is missing/);
+  assert.match((await f.manager.install()).error, /bileşeni eksik/);
   assert.equal(f.spawns.length, 0);
 });
 
@@ -231,7 +238,7 @@ test("does not accept a changed registry tag or leak provider errors", async (t)
   f.behaviors.tags = () => ({ models: [{ name: SMALL_MODEL.tag, digest: "changed" }] });
   const result = await f.manager.install();
   assert.equal(result.state, "error");
-  assert.match(result.error, /approved model/);
+  assert.match(result.error, /onaylı modeliyle/);
   assert.equal(f.calls.some((call) => call.url.endsWith("/api/generate")), false);
   const saved = JSON.parse(await fs.readFile(path.join(f.root, "local-model.json"), "utf8"));
   assert.equal(saved.manifestDigest, null);
@@ -272,7 +279,7 @@ test("a stalled pull times out without exposing raw download error content", asy
   } }));
   const result = await f.manager.install();
   assert.equal(result.state, "error");
-  assert.match(result.error, /download could not finish/);
+  assert.match(result.error, /indirmesi tamamlanamadı/);
   assert.doesNotMatch(result.error, /secret/);
 });
 
@@ -348,4 +355,32 @@ test("an owned child exiting during startup never produces readiness", async (t)
   const result = await f.manager.install();
   assert.equal(result.state, "error");
   assert.equal(f.calls.some((call) => call.url.endsWith("/api/pull")), false);
+});
+
+test("mikeTR: installs the statute-search embedding model after the chat model", async (t) => {
+  const f = await fixture(t);
+  f.behaviors.embedding = false;
+  const pulled = [];
+  f.behaviors.pull = async () => {
+    pulled.push(f.calls.filter((call) => call.url.endsWith("/api/pull")).at(-1).body.model);
+    if (pulled.length === 1) {
+      const manifestDir = path.join(f.root, "models", "manifests", "registry.ollama.ai", "library", "qwen3.5");
+      await fs.mkdir(manifestDir, { recursive: true });
+      await fs.writeFile(path.join(manifestDir, "2b"), SMALL_MANIFEST);
+    } else {
+      f.behaviors.embedding = true;
+    }
+    return new Response('{"status":"success"}\n');
+  };
+  const state = await f.manager.install();
+  assert.equal(state.state, "ready");
+  assert.deepEqual(pulled, [SMALL_MODEL.tag, EMBEDDING_MODEL.tag]);
+  assert.equal(f.spawns[0].options.env.OLLAMA_MAX_LOADED_MODELS, "2");
+});
+
+test("mikeTR: an embedding model that never matches its pinned digest fails closed", async (t) => {
+  const f = await fixture(t);
+  f.behaviors.embedding = false;
+  const state = await f.manager.install();
+  assert.equal(state.state, "error");
 });

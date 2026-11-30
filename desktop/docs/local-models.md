@@ -20,6 +20,15 @@ downloads can be cancelled and retried; Ollama reuses retained partial blobs.
 Quitting stops the managed runtime and model runners. Installed models and the
 workspace persist in `~/Library/Application Support/Mike/local/` across app upgrades.
 
+## mikeTR: statute search model
+
+The same download also installs BGE-M3 (1.2 GB, MIT), pinned by its registry
+manifest digest in `model-catalog.js` like the chat models. Statute search
+embeds queries with it on the managed runtime (`OLLAMA_URL` →
+`127.0.0.1:42816`), matching the bundled statute vectors. Without it the
+search falls back to keyword matching. The runtime keeps up to two models
+loaded so a statute search does not evict the chat model.
+
 ## Starter selection and boundaries
 
 | Hardware | Starter | Download | Context |

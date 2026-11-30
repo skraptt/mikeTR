@@ -51,10 +51,30 @@ const SMALL_MODEL = Object.freeze({
   recommendedMemoryBytes: 8 * 1024 ** 3,
 });
 const MODELS = Object.freeze([SMALL_MODEL, MODEL]);
+
+// mikeTR: statute search embeds queries with BGE-M3 (the bundled statute
+// vectors were made with it), so the runtime carries it next to the chat
+// model. Without it the search falls back to keyword matching.
+// Pinned from the registry manifest pulled on 2026-10-10.
+const EMBEDDING_MODEL = Object.freeze({
+  tag: "bge-m3",
+  manifestPath: ["bge-m3", "latest"],
+  name: "BGE-M3",
+  license: "MIT",
+  sourceUrl: "https://ollama.com/library/bge-m3",
+  digest: "7d6f58682469e9b05a020f9e52cd9ba1abd6c99c4016dae95ade7d94b7420083",
+  downloadBytes: 1157673168,
+  layers: layers([
+    ["daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c", 1157671200],
+    ["a406579cd136771c705c521db86ca7d60a6f3de7c9b5460e6193a2df27861bde", 1068],
+    ["7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab", 563],
+    ["0c4c9c2a325fb1cdafec606e6809cb745f1cb26a6d919994400d27372303e276", 337],
+  ]),
+});
 function chooseStarterModel() {
   // Use the evaluated 2B preset on every supported Mac. A saved approved
   // selection is restored by the manager without changing existing installs.
   return SMALL_MODEL;
 }
 
-module.exports = { MODEL, SMALL_MODEL, MODELS, chooseStarterModel, RUNTIME, OLLAMA_URL };
+module.exports = { MODEL, SMALL_MODEL, MODELS, EMBEDDING_MODEL, chooseStarterModel, RUNTIME, OLLAMA_URL };

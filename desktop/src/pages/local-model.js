@@ -9,26 +9,26 @@ function render(snapshot) {
   busy = activeStates.has(snapshot.state);
   const ready = snapshot.state === "ready";
   byId("model-heading").textContent = snapshot.modelName;
-  byId("model-detail").textContent = `${gb(snapshot.downloadBytes)} GB optional download · Apache 2.0 · runs on your Mac`;
-  byId("hardware").textContent = snapshot.hardware?.recommendation || "Device information is unavailable. You can continue without a local model.";
-  byId("state").textContent = ({"not-installed":"Not downloaded", starting:"Starting", downloading:"Downloading", verifying:"Checking model", ready:"Ready", benchmarking:"Measuring", cancelled:"Download cancelled", error:"Needs attention"})[snapshot.state] || "Checking";
-  byId("status").textContent = ready ? "Your local model is ready. Opening the workspace will select it if you haven't chosen a model yet." : "";
+  byId("model-detail").textContent = `İsteğe bağlı ${gb(snapshot.downloadBytes)} GB indirme · Apache 2.0 · bu Mac'te çalışır`;
+  byId("hardware").textContent = snapshot.hardware?.recommendation || "Cihaz bilgisi alınamadı. Yerel model olmadan devam edebilirsiniz.";
+  byId("state").textContent = ({"not-installed":"İndirilmedi", starting:"Başlatılıyor", downloading:"İndiriliyor", verifying:"Model kontrol ediliyor", ready:"Hazır", benchmarking:"Ölçülüyor", cancelled:"İndirme iptal edildi", error:"Dikkat gerekiyor"})[snapshot.state] || "Kontrol ediliyor";
+  byId("status").textContent = ready ? "Yerel modeliniz hazır. Henüz bir model seçmediyseniz çalışma alanı açılınca bu model seçilir." : "";
   byId("error").textContent = snapshot.error || "";
   byId("error").hidden = !snapshot.error;
   byId("progress-area").hidden = !busy;
   if (snapshot.state === "downloading") {
     byId("progress").value = snapshot.progress || 0;
-    byId("progress-label").textContent = `Downloading ${gb(snapshot.completedBytes || 0)} of ${gb(snapshot.downloadBytes)} GB`;
+    byId("progress-label").textContent = `${gb(snapshot.downloadBytes)} GB'ın ${gb(snapshot.completedBytes || 0)} GB'ı indi`;
   } else {
     byId("progress").removeAttribute("value");
     byId("progress-label").textContent = byId("state").textContent;
   }
   byId("install").hidden = ready;
   byId("install").disabled = busy || !snapshot.hardware?.supported;
-  byId("install").textContent = snapshot.state === "cancelled" || snapshot.state === "error" ? "Retry download / check" : `Download local AI · ${gb(snapshot.downloadBytes)} GB`;
+  byId("install").textContent = snapshot.state === "cancelled" || snapshot.state === "error" ? "Tekrar dene" : `Yerel yapay zekâyı indir · ${gb(snapshot.downloadBytes)} GB`;
   byId("cancel").hidden = !busy;
   byId("continue").disabled = busy;
-  byId("continue").textContent = ready ? "Open local workspace" : "Continue without local AI";
+  byId("continue").textContent = ready ? "Çalışma alanını aç" : "Yerel model olmadan devam et";
   byId("continue").classList.toggle("primary", ready);
   byId("no-model").hidden = ready;
   byId("measurement").hidden = !ready && !snapshot.benchmark;
@@ -38,14 +38,14 @@ function render(snapshot) {
   byId("model-source").href = snapshot.modelId === "ollama/qwen3.5:4b" ? "https://huggingface.co/Qwen/Qwen3.5-4B" : "https://huggingface.co/Qwen/Qwen3.5-2B";
   const result = snapshot.benchmark;
   if (result) {
-    const rate = Number.isFinite(result.tokensPerSecond) ? `${result.tokensPerSecond.toFixed(1)} tokens/sec` : "throughput unavailable";
+    const rate = Number.isFinite(result.tokensPerSecond) ? `saniyede ${result.tokensPerSecond.toFixed(1)} token` : "hız ölçülemedi";
     const passed = result.checks.filter((check) => check.passed).length;
-    byId("results").textContent = `${passed}/${result.totalChecks} expected facts correct · ${(result.latencyMs / 1000).toFixed(1)} sec · ${rate}. ${result.passed ? "Smoke check passed." : "Check missed expected facts; review outputs before relying on this model."}`;
+    byId("results").textContent = `${result.totalChecks} bilgiden ${passed} tanesi doğru · ${(result.latencyMs / 1000).toFixed(1)} sn · ${rate}. ${result.passed ? "Deneme başarılı." : "Model bazı bilgileri kaçırdı; bu modele güvenmeden önce çıktıları kontrol edin."}`;
   }
 }
 async function perform(action) {
   try { const state = await action(); if (state) render(state); }
-  catch { byId("error").hidden = false; byId("error").textContent = "This action could not finish. Try again, or reopen Local AI from the Mike menu."; }
+  catch { byId("error").hidden = false; byId("error").textContent = "İşlem tamamlanamadı. Tekrar deneyin ya da mikeTR menüsünden Yerel yapay zekâ ekranını yeniden açın."; }
 }
 byId("install").addEventListener("click", () => perform(() => bridge.installLocalModel()));
 byId("cancel").addEventListener("click", () => perform(() => bridge.cancelLocalModel()));
@@ -55,8 +55,8 @@ byId("server").addEventListener("click", () => { if (!busy) void bridge.openConn
 byId("export").addEventListener("click", async () => {
   try {
     const saved = await bridge.exportLocalModelBrief();
-    byId("export-status").textContent = saved ? "Brief saved. It contains model and device measurements, with a checklist for your firm. No conversations or documents are included." : "";
-  } catch { byId("export-status").textContent = "The brief could not be saved. Try again."; }
+    byId("export-status").textContent = saved ? "Özet kaydedildi. Model ve cihaz ölçümlerini içerir; sohbetler ve belgeler dahil değildir." : "";
+  } catch { byId("export-status").textContent = "Özet kaydedilemedi. Tekrar deneyin."; }
 });
 bridge.onLocalModelStatus(render);
 void perform(() => bridge.localModelStatus());
