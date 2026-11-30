@@ -8,7 +8,9 @@ const { createModelManager } = require("./model-manager");
 const { MODEL, SMALL_MODEL, EMBEDDING_MODEL, RUNTIME, OLLAMA_URL, chooseStarterModel } = require("./model-catalog");
 
 // Exact official manifest bytes; changing whitespace changes the pinned digest.
-const SMALL_MANIFEST = '{"schemaVersion":2,"mediaType":"application/vnd.docker.distribution.manifest.v2+json","config":{"mediaType":"application/vnd.docker.container.image.v1+json","digest":"sha256:ee043a99abe5e8317272712ed08ee2993af1f7930d69aefa3eba562cdc2822bd","size":473},"layers":[{"mediaType":"application/vnd.ollama.image.model","digest":"sha256:b709d81508a078a686961de6ca07a953b895d9b286c46e17f00fb267f4f2d297","size":2741180928},{"mediaType":"application/vnd.ollama.image.license","digest":"sha256:9be69ef463066202c1b1bd299aaf42bad370a01ba4b40d293617859720776c17","size":11354},{"mediaType":"application/vnd.ollama.image.params","digest":"sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff","size":65}]}';
+const SMALL_MANIFEST = "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.docker.distribution.manifest.v2+json\",\"config\":{\"mediaType\":\"application/vnd.docker.container.image.v1+json\",\"digest\":\"sha256:0f7af3a2d4145d7e4dbc9dbab778ac7a6aee7104fb93570c047726b5a816781f\",\"size\":175},\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.projector\",\"digest\":\"sha256:5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b\",\"size\":671372768,\"from\":\"mmproj.gguf\"},{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:e8bf47d40c5ba68baf8f3e503ee36710da6e8641cb0a670a508cff5b3f0cfbf7\",\"size\":2012012448,\"from\":\"model.gguf\"},{\"mediaType\":\"application/vnd.ollama.image.template\",\"digest\":\"sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315\",\"size\":13},{\"mediaType\":\"application/vnd.ollama.image.license\",\"digest\":\"sha256:50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32\",\"size\":11343},{\"mediaType\":\"application/vnd.ollama.image.params\",\"digest\":\"sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff\",\"size\":65}],\"runner\":\"llamacpp\",\"format\":\"gguf\"}";
+// The weights layer: the largest one, wherever the manifest lists it.
+const WEIGHTS = SMALL_MODEL.layers.reduce((a, b) => (a.sizeBytes >= b.sizeBytes ? a : b));
 const json = (body) => new Response(JSON.stringify(body), { status: 200 });
 const syntheticResult = { done: true, response: JSON.stringify({ reference: "MIKE-42", date: "2026-01-15", amount: 7500 }), eval_count: 20, eval_duration: 1000000000 };
 
@@ -92,7 +94,7 @@ test("checking a fresh install never starts a runtime or downloads weights", asy
   const state = await f.manager.status();
   assert.equal(state.state, "not-installed");
   assert.equal(state.modelId, SMALL_MODEL.id);
-  assert.equal(state.downloadBytes, 2741192820 + 1157673168);
+  assert.equal(state.downloadBytes, 2683396812 + 1157672605);
   assert.equal(state.hardware.supported, true);
   assert.equal(f.calls.length, 0);
   assert.equal(f.spawns.length, 0);
@@ -132,7 +134,7 @@ test("retries a nearly complete download with only the remaining space plus rese
   let available = 20 * 1024 ** 3;
   let retained = 0;
   let partial;
-  const layer = SMALL_MODEL.layers[0];
+  const layer = WEIGHTS;
   const f = await fixture(t, {
     statfs: async () => ({ bavail: available, bsize: 1 }),
     lstat: async (file) => file === partial
@@ -143,9 +145,9 @@ test("retries a nearly complete download with only the remaining space plus rese
   await fs.mkdir(blobs, { recursive: true });
   partial = path.join(blobs, `sha256-${layer.digest}-partial`);
   f.behaviors.pull = () => {
-    retained = Math.floor(2600000000 / 512) * 512;
+    retained = Math.floor(1900000000 / 512) * 512;
     // mikeTR: room for the rest of the chat model, the embedding model and the reserve.
-    available = 2600000000;
+    available = 3100000000;
     return new Response('{"error":"interrupted"}\n');
   };
   assert.equal((await f.manager.install()).state, "error");
@@ -162,8 +164,8 @@ test("does not mistake a preallocated sparse partial file for downloaded data", 
   const f = await fixture(t, { statfs: async () => ({ bavail: 1500000000, bsize: 1 }) });
   const blobs = path.join(f.root, "models", "blobs");
   await fs.mkdir(blobs, { recursive: true });
-  const partial = await fs.open(path.join(blobs, `sha256-${SMALL_MODEL.layers[0].digest}-partial`), "w");
-  try { await partial.truncate(SMALL_MODEL.layers[0].sizeBytes); } finally { await partial.close(); }
+  const partial = await fs.open(path.join(blobs, `sha256-${WEIGHTS.digest}-partial`), "w");
+  try { await partial.truncate(WEIGHTS.sizeBytes); } finally { await partial.close(); }
   const state = await f.manager.install();
   assert.equal(state.state, "error");
   assert.match(state.error, /boş disk alanı/);
@@ -172,13 +174,13 @@ test("does not mistake a preallocated sparse partial file for downloaded data", 
 
 test("never counts a completed and partial copy of the same layer twice", async (t) => {
   let blob;
-  const retained = Math.floor(2600000000 / 512) * 512;
+  const retained = Math.floor(1900000000 / 512) * 512;
   const f = await fixture(t, { lstat: async (file) => file === blob || file === `${blob}-partial`
-    ? { isFile: () => true, size: SMALL_MODEL.layers[0].sizeBytes, blocks: retained / 512 }
+    ? { isFile: () => true, size: WEIGHTS.sizeBytes, blocks: retained / 512 }
     : fs.lstat(file) });
   const blobs = path.join(f.root, "models", "blobs");
   await fs.mkdir(blobs, { recursive: true });
-  blob = path.join(blobs, `sha256-${SMALL_MODEL.layers[0].digest}`);
+  blob = path.join(blobs, `sha256-${WEIGHTS.digest}`);
   const state = await f.manager.status();
   assert.equal(state.hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes - retained);
 });
@@ -189,7 +191,7 @@ test("ignores symlinked blobs when checking remaining space", async (t) => {
   await fs.mkdir(blobs, { recursive: true });
   const otherFile = path.join(f.temp, "unrelated-file");
   await fs.writeFile(otherFile, "unrelated data");
-  await fs.symlink(otherFile, path.join(blobs, `sha256-${SMALL_MODEL.layers[0].digest}-partial`));
+  await fs.symlink(otherFile, path.join(blobs, `sha256-${WEIGHTS.digest}-partial`));
   assert.equal((await f.manager.status()).hardware.remainingDownloadBytes, SMALL_MODEL.downloadBytes + EMBEDDING_MODEL.downloadBytes);
 });
 

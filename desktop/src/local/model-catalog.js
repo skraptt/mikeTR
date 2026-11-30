@@ -1,5 +1,6 @@
 // This is a reviewed download catalog, not renderer-provided configuration.
-// Pins verified against the official release/registry on 2026-09-23.
+// Pins verified against the official release/registry on 2026-09-23;
+// mikeTR re-pinned qwen3.5:2b on 2026-11-30 after the tag was republished.
 const OLLAMA_URL = "http://127.0.0.1:42816";
 const RUNTIME = Object.freeze({
   version: "0.34.3",
@@ -39,13 +40,15 @@ const SMALL_MODEL = Object.freeze({
   name: "Qwen 3.5 2B",
   licenseUrl: "https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/LICENSE",
   sourceUrl: "https://ollama.com/library/qwen3.5:2b",
-  digest: "324d162be6ca5629ae4517c8710434d0bd2d665bc94dbad46e9af8fbf8a2f0df",
-  downloadBytes: 2741192820,
+  digest: "0689d44085e06d165161a8a9a1731344278cfb5aade63a3c3dbdb48ab54b130a",
+  downloadBytes: 2683396812,
   layers: layers([
-    ["b709d81508a078a686961de6ca07a953b895d9b286c46e17f00fb267f4f2d297", 2741180928],
-    ["9be69ef463066202c1b1bd299aaf42bad370a01ba4b40d293617859720776c17", 11354],
+    ["5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b", 671372768],
+    ["e8bf47d40c5ba68baf8f3e503ee36710da6e8641cb0a670a508cff5b3f0cfbf7", 2012012448],
+    ["b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315", 13],
+    ["50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32", 11343],
     ["9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff", 65],
-    ["ee043a99abe5e8317272712ed08ee2993af1f7930d69aefa3eba562cdc2822bd", 473],
+    ["0f7af3a2d4145d7e4dbc9dbab778ac7a6aee7104fb93570c047726b5a816781f", 175],
   ]),
   contextLength: 8192,
   recommendedMemoryBytes: 8 * 1024 ** 3,
@@ -62,12 +65,11 @@ const EMBEDDING_MODEL = Object.freeze({
   name: "BGE-M3",
   license: "MIT",
   sourceUrl: "https://ollama.com/library/bge-m3",
-  digest: "7d6f58682469e9b05a020f9e52cd9ba1abd6c99c4016dae95ade7d94b7420083",
-  downloadBytes: 1157673168,
+  digest: "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+  downloadBytes: 1157672605,
   layers: layers([
     ["daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c", 1157671200],
     ["a406579cd136771c705c521db86ca7d60a6f3de7c9b5460e6193a2df27861bde", 1068],
-    ["7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab", 563],
     ["0c4c9c2a325fb1cdafec606e6809cb745f1cb26a6d919994400d27372303e276", 337],
   ]),
 });
