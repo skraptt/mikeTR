@@ -29,7 +29,9 @@ const { pathToFileURL } = require("url");
 // mode runs the ENTIRE stack on this Mac (src/local/supervisor.js): the
 // connect screen offers it, and once chosen the shell boots the local
 // services and loads the local frontend.
-const DEFAULT_SERVER_URL = "https://app.mikeoss.com";
+// mikeTR: there is no hosted service; remote mode means the Docker install
+// (README "Kurulum"), which serves the product on port 3000.
+const DEFAULT_SERVER_URL = "http://localhost:3000";
 const LOCAL_FRONTEND_URL = require("./local/config").FRONTEND_URL;
 const CONNECT_PAGE = path.join(__dirname, "pages", "connect.html");
 const LOCAL_BOOT_PAGE = path.join(__dirname, "pages", "local-boot.html");
@@ -93,7 +95,12 @@ const serverUrlOverride = () => {
 const localMode = () => {
   if (serverUrlOverride()) return false;
   if (process.argv.includes("--local")) return true;
-  return loadSettings().mode === "local";
+  const settings = loadSettings();
+  if (settings.mode) return settings.mode === "local";
+  if (typeof settings.serverUrl === "string" && settings.serverUrl.trim()) return false;
+  // mikeTR: a build that carries the stack runs on this Mac unless told
+  // otherwise — local use is the product, not one option among several.
+  return localStackAvailable();
 };
 
 const serverUrl = () => {
@@ -380,7 +387,7 @@ function attachContextMenu(contents) {
     }
     if (params.misspelledWord) {
       template.push({
-        label: "Add to Dictionary",
+        label: "Sözlüğe ekle",
         click: () =>
           contents.session.addWordToSpellCheckerDictionary(
             params.misspelledWord,
@@ -409,12 +416,12 @@ function attachContextMenu(contents) {
       if (template.length > 0) template.push({ type: "separator" });
       if (isHttp(params.linkURL) || params.linkURL.startsWith("mailto:")) {
         template.push({
-          label: "Open Link in Browser",
+          label: "Bağlantıyı tarayıcıda aç",
           click: () => openExternalOrCapture(params.linkURL),
         });
       }
       template.push({
-        label: "Copy Link",
+        label: "Bağlantıyı kopyala",
         click: () => clipboard.writeText(params.linkURL),
       });
     }
@@ -529,6 +536,9 @@ async function serverReachable(url) {
 // automation and returning users never see it. Builds without the local
 // stack skip it too: with only one viable answer there is nothing to ask.
 function needsFirstRunChoice() {
+  // mikeTR: no hosted service to choose, so first launch goes straight to
+  // local mode (see localMode); the server picker stays on ⌘⇧,.
+  if (process.env.MIKE_DESKTOP_WELCOME !== "1") return false;
   if (serverUrlOverride() || process.argv.includes("--local")) return false;
   const settings = loadSettings();
   if (settings.mode || (typeof settings.serverUrl === "string" && settings.serverUrl.trim())) {
@@ -583,7 +593,7 @@ async function startLocalAndLoad() {
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
       await showConnectPage(
-        `Local mode failed to start: ${String(err?.message ?? err).slice(0, 300)}`,
+        `Yerel mod başlatılamadı: ${String(err?.message ?? err).slice(0, 300)}`,
       );
     } finally {
       localBootInFlight = null;
@@ -681,12 +691,12 @@ function buildMenu() {
           // mac convention: ⌘, is the app's settings, so it goes to the
           // product's settings page; the shell's own (rarer) server picker
           // moves to the shifted variant.
-          label: "Settings…",
+          label: "Ayarlar…",
           accelerator: "Cmd+,",
           click: () => navigate("/settings"),
         },
         {
-          label: "Change Server…",
+          label: "Sunucuyu değiştir…",
           accelerator: "Cmd+Shift+,",
           click: () => void showConnectPage(),
         },
@@ -701,41 +711,41 @@ function buildMenu() {
       ],
     },
     {
-      label: "File",
+      label: "Dosya",
       submenu: [
         {
-          label: "New Chat",
+          label: "Yeni sohbet",
           accelerator: "Cmd+N",
           click: () => navigate("/assistant"),
         },
         { type: "separator" },
         {
-          label: "Assistant",
+          label: "Asistan",
           accelerator: "Cmd+1",
           click: () => navigate("/assistant"),
         },
         {
-          label: "Projects",
+          label: "Projeler",
           accelerator: "Cmd+2",
           click: () => navigate("/projects"),
         },
         {
-          label: "Library",
+          label: "Kütüphane",
           accelerator: "Cmd+3",
           click: () => navigate("/library"),
         },
         {
-          label: "Tabular Review",
+          label: "Tablo incelemesi",
           accelerator: "Cmd+4",
           click: () => navigate("/tabular-reviews"),
         },
         {
-          label: "Workflows",
+          label: "İş akışları",
           accelerator: "Cmd+5",
           click: () => navigate("/workflows"),
         },
         {
-          label: "History",
+          label: "Geçmiş",
           accelerator: "Cmd+6",
           click: () => navigate("/history"),
         },
@@ -745,10 +755,10 @@ function buildMenu() {
     },
     { role: "editMenu" },
     {
-      label: "View",
+      label: "Görünüm",
       submenu: [
         {
-          label: "Home",
+          label: "Ana sayfa",
           accelerator: "Cmd+Shift+H",
           click: () => navigate("/"),
         },
@@ -768,9 +778,9 @@ function buildMenu() {
       role: "help",
       submenu: [
         {
-          label: "Mike on GitHub",
+          label: "GitHub'da mikeTR",
           click: () =>
-            openExternalOrCapture("https://github.com/Open-Legal-Products/mike"),
+            openExternalOrCapture("https://github.com/skraptt/mikeTR"),
         },
       ],
     },
@@ -839,6 +849,6 @@ if (!app.requestSingleInstanceLock()) {
 process.on("uncaughtException", (err) => {
   console.error("[mike-desktop] uncaught", err);
   if (app.isReady() && win === null) {
-    dialog.showErrorBox("Mike", String(err?.message ?? err));
+    dialog.showErrorBox("mikeTR", String(err?.message ?? err));
   }
 });

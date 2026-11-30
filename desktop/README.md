@@ -166,7 +166,8 @@ expiring HMAC blob-token URLs instead of S3 presigning. Postgres data lives
 in `userData/local/pgdata`; each service logs to `userData/local/logs/`.
 
 ```bash
-npm run local:fetch    # once: postgres + postgrest binaries, gotrue built from source (needs go)
+npm run local:fetch    # once: postgres + postgrest binaries, gotrue built from source (needs go),
+                       # mikeTR: pgvector built against brew postgresql@17 headers
 npm run local:build    # backend tsc + offline workflow bundle + frontend standalone
 npm run start:local    # dev-mode launch straight into local mode
 MIKE_E2E_DEV=1 npm run e2e:local   # fresh-userData first-run e2e, dev mode

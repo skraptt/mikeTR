@@ -65,6 +65,10 @@ async function bootstrapRoles(withPg, dbPassword) {
     -- longer grants CREATE to non-owners anyway. The supabase image sets
     -- exactly this search_path on the auth admin role.
     alter role supabase_auth_admin set search_path = auth;
+    -- mikeTR: pgvector lives in the extensions schema, as in the supabase
+    -- image, and the statute match functions take its vector type.
+    create schema if not exists extensions;
+    grant usage on schema extensions to anon, authenticated, service_role;
   `, "role bootstrap");
 }
 
@@ -98,7 +102,7 @@ async function applySchema(withPg, backendDir, status = () => {}) {
   const fresh =
     (await pgValue(withPg, "select to_regclass('public.user_profiles') is null;")) === "true";
   if (fresh) {
-    status("Setting up the product schema…");
+    status("Veritabanı şeması kuruluyor…");
     const values = migrations.map((m) => `('${m.replace(/'/g, "''")}')`).join(",");
     const baseline = values
       ? `insert into public.mike_schema_migrations (name) values ${values} on conflict do nothing;`
@@ -109,7 +113,7 @@ async function applySchema(withPg, backendDir, status = () => {}) {
   } else {
     for (const m of migrations) {
       if (applied.has(m)) continue;
-      status(`Applying update ${m}…`);
+      status(`Güncelleme uygulanıyor: ${m}…`);
       // Record a transactional file in its own transaction; for files that
       // require autocommit, runSqlFile keeps this insert after every statement.
       const ledger = `insert into public.mike_schema_migrations (name) values ('${m.replace(/'/g, "''")}') on conflict do nothing;`;

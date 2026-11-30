@@ -16,7 +16,30 @@
 // Keeping them in one module means the next product change lands in one place
 // instead of three, and the packaged-app path has a single construction point.
 
+import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// mikeTR: the desktop build ships the Turkish UI (NEXT_PUBLIC_DEFAULT_LOCALE=tr,
+// see scripts/build-local-stack.sh). Selectors keep naming the English message
+// keys, and L() maps them through the frontend's own dictionary, so a
+// selector breaks only if the product text really changed.
+// MIKE_E2E_LOCALE=en drives an English build.
+const TR_DICTIONARY = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..", "..", "frontend", "src", "shared", "i18n", "locales", "tr.ts",
+);
+const ENTRY = /^\s*("(?:[^"\\]|\\.)*"):\s*("(?:[^"\\]|\\.)*"),?\s*$/;
+const messages =
+  (process.env.MIKE_E2E_LOCALE ?? "tr") === "tr"
+    ? Object.fromEntries(
+        fs.readFileSync(TR_DICTIONARY, "utf8").split("\n").flatMap((line) => {
+          const match = ENTRY.exec(line);
+          return match ? [[JSON.parse(match[1]), JSON.parse(match[2])]] : [];
+        }),
+      )
+    : {};
+export const L = (message) => messages[message] ?? message;
 
 // electron-builder names its macOS output directory after the arch it built
 // for: arm64 → dist/mac-arm64, x64 → dist/mac. desktop/electron-builder*.json
@@ -30,10 +53,10 @@ export function packagedAppBinary(desktopDir) {
     desktopDir,
     "dist",
     MAC_DIST_DIR,
-    "Mike.app",
+    "mikeTR.app",
     "Contents",
     "MacOS",
-    "Mike",
+    "mikeTR",
   );
 }
 
@@ -64,12 +87,12 @@ export async function signUpThroughUi(page, { email, password }) {
       `e2e password is ${password.length} chars; signup requires ${MIN_PASSWORD_LENGTH}`,
     );
   }
-  await page.getByRole("link", { name: "Sign up" }).click();
+  await page.getByRole("link", { name: L("Sign up") }).click();
   await page.waitForURL(/\/signup/, { timeout: 15_000 });
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Confirm Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign up", exact: true }).click();
+  await page.getByLabel(L("Email"), { exact: true }).fill(email);
+  await page.getByLabel(L("Password"), { exact: true }).fill(password);
+  await page.getByLabel(L("Confirm Password"), { exact: true }).fill(password);
+  await page.getByRole("button", { name: L("Sign up"), exact: true }).click();
 }
 
 /**
@@ -102,11 +125,11 @@ export async function completeOnboardingIfRequired(
 
   if (new URL(page.url()).pathname === "/onboarding/profile") {
     const continueButton = page.getByRole("button", {
-      name: "Continue",
+      name: L("Continue"),
       exact: true,
     });
     const assistantInput = page.getByRole("combobox", {
-      name: "How can I help?",
+      name: L("How can I help?"),
     });
     await continueButton
       .or(assistantInput)
@@ -114,15 +137,15 @@ export async function completeOnboardingIfRequired(
       .waitFor({ state: "visible", timeout: 20_000 });
 
     if (await continueButton.isVisible()) {
-      if (name) await page.getByLabel("Name", { exact: true }).fill(name);
+      if (name) await page.getByLabel(L("Name"), { exact: true }).fill(name);
       if (organisation) {
         await page
-          .getByLabel("Organisation", { exact: true })
+          .getByLabel(L("Organisation"), { exact: true })
           .fill(organisation);
       }
       await continueButton.click();
       await page.waitForURL(/\/onboarding\/practice/, { timeout: 20_000 });
-      await page.getByRole("button", { name: "Skip", exact: true }).click();
+      await page.getByRole("button", { name: L("Skip"), exact: true }).click();
     }
   }
 

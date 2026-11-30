@@ -221,9 +221,9 @@ export default function LoginPage() {
                     {guest && (
                         <div className="mb-6 space-y-3">
                             <p className="text-sm text-muted-foreground">
-                                Start without an account. Your work is saved on
-                                this Mac. You can add your practice details
-                                later in Settings.
+                                {t(
+                                    "Start without an account. Your work is saved on this Mac. You can add your practice details later in Settings.",
+                                )}
                             </p>
                             <PillButtonUI
                                 type="button"

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Mike</title>
+    <title>mikeTR</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -139,27 +139,27 @@
   </head>
   <body>
     <main>
-      <h1>Connect to Mike</h1>
+      <h1>mikeTR'ye bağlan</h1>
       <p>
-        The Mike server isn't reachable. Check your internet connection, or
-        point the app at a self-hosted deployment.
+        mikeTR sunucusuna ulaşılamıyor. Docker kurulumunun çalıştığından emin
+        olun ya da başka bir sunucunun adresini girin.
       </p>
-      <label for="url">Server URL</label>
+      <label for="url">Sunucu adresi</label>
       <input id="url" type="url" spellcheck="false" autofocus />
       <div class="row">
-        <button id="retry">Retry</button>
-        <button id="save" class="primary">Save &amp; Connect</button>
+        <button id="retry">Tekrar dene</button>
+        <button id="save" class="primary">Kaydet ve bağlan</button>
       </div>
       <div class="status" id="status"></div>
       <div id="local">
-        <div class="divider">or</div>
+        <div class="divider">ya da</div>
         <p>
-          Run everything on this Mac instead — your documents and data never
-          leave this computer. No account on any server; password reset by
-          email is unavailable in this mode.
+          Her şeyi bu Mac'te çalıştırın: belgeleriniz ve verileriniz bu
+          bilgisayardan çıkmaz. Herhangi bir sunucuda hesap gerekmez; bu modda
+          e-postayla şifre sıfırlama kullanılamaz.
         </p>
         <div class="row">
-          <button id="run-local">Run locally on this Mac</button>
+          <button id="run-local">Bu Mac'te çalıştır</button>
         </div>
       </div>
     </main>
@@ -174,16 +174,16 @@
           if (ok) document.getElementById("local").style.display = "block";
         });
         document.getElementById("run-local").addEventListener("click", () => {
-          status.textContent = "Starting local mode…";
+          status.textContent = "Yerel mod başlatılıyor…";
           window.mikeDesktop.startLocal();
         });
       }
       const connect = async (save) => {
-        status.textContent = "Connecting…";
+        status.textContent = "Bağlanıyor…";
         if (save) await window.mikeDesktop.setServerUrl(input.value);
         await window.mikeDesktop.retry();
         // Still here after a beat → the server is still unreachable.
-        setTimeout(() => (status.textContent = "Still unreachable."), 3500);
+        setTimeout(() => (status.textContent = "Hâlâ ulaşılamıyor."), 3500);
       };
       document.getElementById("save").addEventListener("click", () => connect(true));
       document.getElementById("retry").addEventListener("click", () => connect(false));

@@ -22,6 +22,9 @@ echo "==> backend (dist + prod deps + schema/migrations)"
 cp -R backend/dist "$APP/backend/dist"
 cp backend/package.json backend/package-lock.json backend/schema.sql "$APP/backend/"
 cp -R backend/migrations "$APP/backend/migrations"
+# mikeTR: statute snapshot (texts + BGE-M3 vectors) for a new workspace.
+mkdir -p "$APP/backend/setup-data"
+cp backend/setup-data/kanun-maddeleri.csv.gz backend/setup-data/kanunlar-guncellik.csv "$APP/backend/setup-data/"
 (cd "$APP/backend" && npm ci --omit=dev --no-audit --no-fund >/dev/null)
 
 echo "==> frontend (standalone server)"

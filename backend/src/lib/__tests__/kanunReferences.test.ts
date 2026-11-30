@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../supabase";
 import { findArticleReferences } from "../citationCheck";
-import { searchKanunWithReferences } from "../kanunSearch";
+import { keywordStems, searchKanunWithReferences } from "../kanunSearch";
 
 describe("findArticleReferences", () => {
   it.each([
@@ -104,5 +104,49 @@ describe("searchKanunWithReferences", () => {
     });
     expect(lookups).toEqual([]);
     expect(results).toHaveLength(1);
+  });
+});
+
+describe("keyword fallback without the embedding model", () => {
+  const rows = [
+    { id: "a", kanun_no: "6098", kanun_adi: "TBK", madde_no: "344", baslik: "Kira bedelinin belirlenmesi", icerik: "Kiracının kira bedeli artışı tüketici fiyat endeksini geçemez.", created_at: "" },
+    { id: "b", kanun_no: "6098", kanun_adi: "TBK", madde_no: "299", baslik: "Tanım", icerik: "Kira sözleşmesi, kiraya verenin bir şeyin kullanılmasını kiracıya bırakmayı üstlendiği sözleşmedir.", created_at: "" },
+  ];
+
+  it("reduces a query to Turkish prefix stems without stopwords", () => {
+    expect(keywordStems("Kiracının kira artışı ve TÜFE")).toEqual(["kiracı", "kira", "artı", "tüfe"]);
+  });
+
+  it("ranks keyword matches when Ollama is not running", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    }));
+    const filters: string[] = [];
+    const db = {
+      from: () => {
+        const query = {
+          select: () => query,
+          or: (filter: string) => {
+            filters.push(filter);
+            return query;
+          },
+          limit: () => query,
+          then: (resolve: (value: unknown) => unknown) => resolve({ data: rows, error: null }),
+        };
+        return query;
+      },
+      rpc: vi.fn(),
+    } as unknown as Db;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const results = await searchKanunWithReferences(db, {
+      query: "kiracının kira bedeli artışı",
+      limit: 5,
+      matchThreshold: 0.5,
+    });
+    expect(filters[0]).toContain("icerik.ilike.*kiracı*");
+    expect(results.map((r) => r.madde_no)).toEqual(["344", "299"]);
+    expect(results[0].similarity).toBe(1);
+    expect(db.rpc).not.toHaveBeenCalled();
   });
 });

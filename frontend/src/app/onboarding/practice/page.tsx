@@ -102,7 +102,7 @@ function PracticeDetailsForm({
 
     return (
         <OnboardingShell
-            step="Step 2 of 2"
+            step={t("Step 2 of 2")}
             title={t("Your legal practice")}
             description={t("Optionally add your professional setting, primary jurisdiction, and the areas you work in.")}
         >
@@ -167,7 +167,7 @@ function PracticeDetailsForm({
                             size="normal"
                             disabled={submitting}
                         >
-                            {submitting ? "Finishing..." : "Finish"}
+                            {submitting ? t("Finishing...") : t("Finish")}
                         </PillButtonUI>
                     </div>
                 </div>

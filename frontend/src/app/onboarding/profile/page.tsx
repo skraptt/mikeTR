@@ -75,7 +75,7 @@ function ProfileDetailsForm({
 
     return (
         <OnboardingShell
-            step="Step 1 of 2"
+            step={t("Step 1 of 2")}
             title={t("Tell us about you")}
             description={t("Add the details we should use across Mike.")}
         >
@@ -127,7 +127,7 @@ function ProfileDetailsForm({
                         disabled={submitting}
                         className="w-full"
                     >
-                        {submitting ? "Saving..." : "Continue"}
+                        {submitting ? t("Saving...") : t("Continue")}
                     </PillButtonUI>
                 </div>
             </form>

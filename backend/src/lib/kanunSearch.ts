@@ -16,6 +16,13 @@ export type KanunMaddesiMatch = {
 
 class NonRetryableError extends Error {}
 
+/**
+ * The embedding service is not there at all: Ollama is not running, or the
+ * bge-m3 model was never pulled. Common on a desktop install, so statute
+ * search falls back to keyword matching instead of failing.
+ */
+export class EmbeddingUnavailableError extends NonRetryableError {}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -106,15 +113,26 @@ async function postEmbeddingRequest(
   headers: Record<string, string> = {},
 ): Promise<unknown> {
   return await retryWithBackoff(async () => {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(body),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      // Connection refused: nothing listens there, and retrying for seconds
+      // only delays the keyword fallback.
+      throw new EmbeddingUnavailableError(
+        `${label} embedding service unreachable: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
       const message = `${label} embedding request failed (${response.status}): ${detail}`;
+      // Ollama answers 404 for a model that was never pulled.
+      if (label === "Ollama" && response.status === 404) throw new EmbeddingUnavailableError(message);
       // 429 ve 5xx geçici olabilir; diğer 4xx'ler (geçersiz anahtar, hatalı istek) tekrar denenmez.
       const retryable = response.status === 429 || response.status >= 500;
       throw retryable ? new Error(message) : new NonRetryableError(message);
@@ -213,7 +231,62 @@ export async function searchKanunWithReferences(
       if (row) exact.push({ ...row, similarity: 1, exact: true });
     }
   }
-  const semantic = await searchKanunMaddeleri(db, params);
+  let semantic: KanunMaddesiMatch[];
+  try {
+    semantic = await searchKanunMaddeleri(db, params);
+  } catch (error) {
+    if (!(error instanceof EmbeddingUnavailableError)) throw error;
+    console.warn(`[kanun-search] ${error.message}; using keyword search`);
+    semantic = await searchKanunByKeywords(db, params);
+  }
   const seen = new Set(exact.map((m) => m.id));
   return [...exact, ...semantic.filter((m) => !seen.has(m.id))].slice(0, params.limit);
+}
+
+const KEYWORD_STOPWORDS = new Set([
+  "ve", "veya", "ile", "için", "gibi", "bir", "bu", "şu", "olan", "olarak",
+  "ise", "ama", "fakat", "hangi", "nasıl", "nedir", "midir", "mıdır", "var",
+  "yok", "kadar", "daha", "çok", "her", "hakkında", "göre",
+]);
+
+/**
+ * Crude Turkish stems for substring matching: suffixes pile up at the end of
+ * a word ("kiracının", "kiracıya"), so a prefix of the word finds its forms.
+ */
+export function keywordStems(query: string): string[] {
+  const words = query.toLocaleLowerCase("tr").match(/\p{L}{3,}/gu) ?? [];
+  const stems = words
+    .filter((word) => !KEYWORD_STOPWORDS.has(word))
+    .map((word) => word.slice(0, Math.max(4, word.length - 3)));
+  return [...new Set(stems)].slice(0, 6);
+}
+
+/**
+ * Statute search without the embedding model: articles containing any of
+ * the query's stems, ranked by how many distinct stems they contain.
+ * "similarity" is that share, so the caller's threshold still means
+ * something.
+ */
+export async function searchKanunByKeywords(
+  db: Db,
+  params: { query: string; limit: number },
+): Promise<KanunMaddesiMatch[]> {
+  const stems = keywordStems(params.query);
+  if (stems.length === 0) return [];
+  const { data, error } = await db
+    .from("kanun_maddeleri")
+    .select("id, kanun_no, kanun_adi, madde_no, baslik, icerik, created_at")
+    .or(stems.flatMap((stem) => [`icerik.ilike.*${stem}*`, `baslik.ilike.*${stem}*`]).join(","))
+    .limit(300);
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as Omit<KanunMaddesiMatch, "similarity">[];
+  return rows
+    .map((row) => {
+      const text = `${row.baslik ?? ""} ${row.icerik}`.toLocaleLowerCase("tr");
+      const hits = stems.filter((stem) => text.includes(stem)).length;
+      return { ...row, similarity: hits / stems.length };
+    })
+    .filter((row) => row.similarity > 0)
+    .sort((a, b) => b.similarity - a.similarity || a.icerik.length - b.icerik.length)
+    .slice(0, params.limit);
 }

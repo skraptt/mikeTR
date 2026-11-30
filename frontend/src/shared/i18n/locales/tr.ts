@@ -1600,6 +1600,7 @@ export const tr: Readonly<Record<string, string>> = {
     "SSO Login": "SSO ile giriş",
     "Standalone": "Bağımsız",
     "Start": "Başlangıç",
+    "Start without an account. Your work is saved on this Mac. You can add your practice details later in Settings.": "Hesap açmadan başlayın. Çalışmalarınız bu Mac'te saklanır. Büro bilgilerinizi daha sonra Ayarlar'dan ekleyebilirsiniz.",
     "Start Chat": "Sohbeti başlat",
     "Start date": "Başlangıç tarihi",
     "Starting...": "Başlatılıyor...",
@@ -2349,5 +2350,9 @@ export const tr: Readonly<Record<string, string>> = {
     "Net": "Net",
     "net": "net",
     "Severance pay calculation": "Kıdem ve ihbar tazminatı hesabı",
-    "Calculated the severance pay": "Tazminat hesaplandı"
+    "Calculated the severance pay": "Tazminat hesaplandı",
+    "Step 2 of 2": "Adım 2 / 2",
+    "Step 1 of 2": "Adım 1 / 2",
+    "Finishing...": "Tamamlanıyor...",
+    "Finish": "Bitir",
 };

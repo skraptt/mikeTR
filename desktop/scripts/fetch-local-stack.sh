@@ -24,6 +24,7 @@ ONLY="${MIKE_LOCAL_FETCH_ONLY:-}"
 PG_NPM_VERSION="17.10.0-beta.17"
 POSTGREST_VERSION="v14.12"
 GOTRUE_VERSION="v2.189.0"
+PGVECTOR_VERSION="v0.8.1"
 
 DEST="local-stack/bin"
 mkdir -p "$DEST"
@@ -72,6 +73,36 @@ if [ ! -x "$DEST/postgrest" ]; then
   tar -xJf "$WORK/postgrest.tar.xz" -C "$WORK"
   mv "$WORK/postgrest" "$DEST/postgrest"
   chmod +x "$DEST/postgrest"
+else
+  echo "    already present, skipping"
+fi
+# The release binary links libpq from Homebrew (/opt/homebrew/opt/libpq),
+# which a user's Mac need not have. Point it at the libpq the bundled
+# Postgres ships and re-sign ad hoc (arm64 refuses an edited, unsigned
+# binary). Idempotent: does nothing once relinked.
+BREW_LIBPQ="$(otool -L "$DEST/postgrest" | awk '/\/libpq\.5\.dylib/ && !/@executable_path/ {print $1}')"
+if [ -n "$BREW_LIBPQ" ]; then
+  install_name_tool -change "$BREW_LIBPQ" "@executable_path/pg/lib/libpq.5.dylib" "$DEST/postgrest"
+  codesign --force --sign - "$DEST/postgrest"
+  echo "    relinked libpq to the bundled Postgres copy"
+fi
+
+# mikeTR: statute search stores BGE-M3 vectors, so the bundled Postgres needs
+# pgvector, which @embedded-postgres does not include. It is built against
+# Homebrew's postgresql@17 headers (same major version; build time only) and
+# installed into the bundled tree.
+echo "==> pgvector $PGVECTOR_VERSION"
+if [ ! -f "$DEST/pg/lib/postgresql/vector.dylib" ]; then
+  PG17_CONFIG="$(brew --prefix postgresql@17 2>/dev/null)/bin/pg_config"
+  [ -x "$PG17_CONFIG" ] || { echo "postgresql@17 headers required (brew install postgresql@17)"; exit 1; }
+  git clone --depth 1 --branch "$PGVECTOR_VERSION" \
+    https://github.com/pgvector/pgvector "$WORK/pgvector" 2>/dev/null
+  # OPTFLAGS="" skips -march=native, so the build runs on any Apple Silicon.
+  make -C "$WORK/pgvector" PG_CONFIG="$PG17_CONFIG" OPTFLAGS="" >/dev/null
+  cp "$WORK/pgvector/vector.dylib" "$DEST/pg/lib/postgresql/vector.dylib"
+  cp "$WORK/pgvector/vector.control" "$DEST/pg/share/postgresql/extension/"
+  cp "$WORK/pgvector"/sql/vector--*.sql "$DEST/pg/share/postgresql/extension/"
+  codesign --force --sign - "$DEST/pg/lib/postgresql/vector.dylib"
 else
   echo "    already present, skipping"
 fi

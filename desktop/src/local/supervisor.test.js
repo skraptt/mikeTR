@@ -63,5 +63,5 @@ test("a stop during boot ends the boot and leaves nothing running", async (t) =>
   await stopLocalStack();
   await assert.rejects(booting, /stopped during boot/);
   assert.equal(localStackActive(), false);
-  assert.ok(!statuses.includes("Starting auth…"), "no service starts after the stop");
+  assert.ok(!statuses.includes("Giriş sistemi başlatılıyor…"), "no service starts after the stop");
 });

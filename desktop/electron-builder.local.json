@@ -1,6 +1,6 @@
 {
-  "appId": "com.openlegalproducts.mike",
-  "productName": "Mike",
+  "appId": "me.miketr.desktop",
+  "productName": "mikeTR",
   "directories": {
     "output": "dist"
   },

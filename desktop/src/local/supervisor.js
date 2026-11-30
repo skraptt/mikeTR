@@ -29,6 +29,7 @@ const { loadOrCreateSecrets } = require("./secrets");
 const { startGateway } = require("./gateway");
 const { localEnvironment } = require("./environment");
 const { installBundledWorkflows } = require("./workflows");
+const { loadKanunSnapshot } = require("./kanun");
 
 const children = []; // [{name, proc}] in boot order
 let gatewayServer = null;
@@ -171,7 +172,7 @@ function hydratePgSymlinks(paths) {
 
 function initdbIfNeeded(paths, dirs, secrets, status) {
   if (fs.existsSync(path.join(dirs.pgdata, "PG_VERSION"))) return;
-  status("Creating local database (first run)…");
+  status("Yerel veritabanı oluşturuluyor (ilk açılış)…");
   const pwfile = path.join(dirs.root, ".pgpw");
   fs.writeFileSync(pwfile, secrets.dbPassword + "\n", { mode: 0o600 });
   try {
@@ -212,7 +213,7 @@ async function startLocalStack(app, status = () => {}) {
     // 1. Postgres
     hydratePgSymlinks(paths);
     initdbIfNeeded(paths, dirs, secrets, status);
-    status("Starting database…");
+    status("Veritabanı başlatılıyor…");
     // A previous hard kill (crash, force-quit) can leave a stale pid file
     // that blocks startup; postgres validates it itself, but only if the
     // stale process id is not in use. Remove it only when no postgres owns it.
@@ -234,7 +235,7 @@ async function startLocalStack(app, status = () => {}) {
     throwIfAborted();
 
     // 2. GoTrue — applies its own migrations (creates auth.users) at boot.
-    status("Starting auth…");
+    status("Giriş sistemi başlatılıyor…");
     // No args: the root command migrates then serves, exactly what the
     // supabase/gotrue container entrypoint does.
     spawnService("gotrue", paths.gotrue, [], {
@@ -279,7 +280,8 @@ async function startLocalStack(app, status = () => {}) {
 
     // 3. Product schema
     await schema.applySchema((fn) => withPg(secrets, fn), paths.backendDir, status);
-    status("Preparing local workflows…");
+    await loadKanunSnapshot((fn) => withPg(secrets, fn), paths.backendDir, status);
+    status("İş akışları hazırlanıyor…");
     await withPg(secrets, (client) => installBundledWorkflows({
       client,
       backendDir: paths.backendDir,
@@ -288,7 +290,7 @@ async function startLocalStack(app, status = () => {}) {
     throwIfAborted();
 
     // 4. PostgREST
-    status("Starting data API…");
+    status("Veri servisi başlatılıyor…");
     spawnService("postgrest", paths.postgrest, [], {
       dirs,
       env: {
@@ -309,7 +311,7 @@ async function startLocalStack(app, status = () => {}) {
 
     // 6. Backend — Electron's own binary in Node mode, so no separate
     // runtime ships with the app.
-    status("Starting Mike services…");
+    status("mikeTR servisleri başlatılıyor…");
     const soffice = findSoffice();
     spawnService("backend", process.execPath,
       [path.join(paths.backendDir, "dist", "index.js")], {
@@ -332,6 +334,10 @@ async function startLocalStack(app, status = () => {}) {
         DOWNLOAD_SIGNING_SECRET: secrets.downloadSigningSecret,
         USER_API_KEYS_ENCRYPTION_SECRET: secrets.userApiKeysEncryptionSecret,
         OLLAMA_BASE_URL: "http://127.0.0.1:11434/v1",
+        // mikeTR: statute search embeds the query with BGE-M3 on the user's
+        // Ollama; without it the search falls back to keyword matching.
+        EMBEDDING_PROVIDER: "bge-m3",
+        OLLAMA_URL: "http://127.0.0.1:11434",
         // The backend's per-IP rate limits (backend/src/app.ts) are sized for
         // a shared server where one IP is one client among many. Here every
         // request is 127.0.0.1 and there is exactly one user, so the server
@@ -369,7 +375,7 @@ async function startLocalStack(app, status = () => {}) {
 
     throwIfAborted();
     running = true;
-    status("Ready");
+    status("Hazır");
     return { frontendUrl: FRONTEND_URL };
   } catch (err) {
     await stopLocalStack(paths);
