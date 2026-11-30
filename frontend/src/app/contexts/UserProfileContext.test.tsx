@@ -253,6 +253,9 @@ it("saves one router's Model Selections under that router's profile field", asyn
     );
     expect(updateUserProfile).toHaveBeenCalledWith({
         azureFoundryModels: ["claude-opus-5-5"],
+    });
+});
+
 describe("UserProfileProvider desktop starter", () => {
     it.each(["initial load", "reload"])(
         "degrades a malformed profile on %s without crashing the provider",

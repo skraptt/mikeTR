@@ -21,7 +21,9 @@ describe("managed desktop starter chat policy", () => {
     expect(compact).toContain("Call ask_inputs only for necessary missing facts");
     // Official Qwen3.5 tokenizer measures under 800 tokens. Bound text growth without
     // adding a tokenizer/runtime dependency to ordinary backend unit tests.
-    expect(compact.length).toBeLessThan(4_100);
+    // mikeTR adds the compact Turkish law tool rules (~800 characters).
+    expect(compact.length).toBeLessThan(5_000);
+    expect(compact).toContain("search_kanun_maddeleri");
     expect(compact.length).toBeLessThan(buildSystemPrompt(false).length / 2);
     expect(buildSystemPrompt(true, model)).toBe(buildSystemPrompt(true));
     expect(buildSystemPrompt(undefined, model)).toBe(buildSystemPrompt());
@@ -79,7 +81,7 @@ describe("managed desktop starter chat policy", () => {
       [{ role: "user", content: "Read the attached file" }],
       [{ doc_id: "doc-0", filename }],
       "USER PERSONALISATION: tailor terminology",
-      undefined, false, nonce, "append", model,
+      undefined, false, nonce, "append", undefined, model,
     ) as { role: string; content: string }[];
     expect(messages[0].content).toContain(buildSystemPrompt(false, model));
     expect(messages[0].content).toContain("USER PERSONALISATION: tailor terminology");
@@ -92,7 +94,7 @@ describe("managed desktop starter chat policy", () => {
   it.each([false, true])("leaves the Word replace policy byte-identical (client tools=%s)", (clientTools) => {
     const model = enableStarter();
     const wordPrompt = buildWordChatSystemPrompt(clientTools);
-    const messages = buildMessages([], [], wordPrompt, undefined, false, "nonce", "replace", model) as { content: string }[];
+    const messages = buildMessages([], [], wordPrompt, undefined, false, "nonce", "replace", undefined, model) as { content: string }[];
     expect(messages[0].content).toBe(wordPrompt);
     expect(messages[0].content).not.toContain("requested format, length and number of items");
   });
