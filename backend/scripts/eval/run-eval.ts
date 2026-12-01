@@ -192,7 +192,7 @@ async function soruCalistir(
     try {
       const result = await streamChatWithTools({
         model,
-        systemPrompt: `${buildSystemPrompt(false)}\n\nToday's date is ${bugun}.`,
+        systemPrompt: `${buildSystemPrompt(false, model)}\n\nToday's date is ${bugun}.`,
         messages: [{ role: "user", content: q.soru }],
         tools: [...KANUN_TOOLS, ...ICTIHAT_TOOLS, ...HESAP_TOOLS] as never,
         maxIterations: 10,
