@@ -179,7 +179,9 @@ async function soruCalistir(
   const bugun = new Date().toISOString().slice(0, 10);
   let cevap = "";
   let hata: string | undefined;
-  for (let deneme = 0; deneme < 4; deneme++) {
+  // Yerel modelde kota yok: zaman aşımı yeniden denemekle düzelmez.
+  const denemeSayisi = model.startsWith("ollama/") ? 1 : 4;
+  for (let deneme = 0; deneme < denemeSayisi; deneme++) {
     if (deneme > 0) {
       const bekle = 60 * 2 ** (deneme - 1);
       process.stdout.write(`(kota/yoğunluk, ${bekle} sn bekleniyor) `);
@@ -382,6 +384,16 @@ async function main() {
     }
   }
 
+  const kaydet = (sonuclar: Sonuc[]) =>
+    fs.writeFileSync(
+      path.join(dir, `${ad}.json`),
+      JSON.stringify(
+        { model, tarih: new Date().toISOString(), sonuclar },
+        null,
+        2,
+      ),
+    );
+
   const db = createServerSupabase();
   const sonuclar: Sonuc[] = [];
   let ilk = true;
@@ -416,19 +428,14 @@ async function main() {
     sonuclar.push(s);
     art_arda = s.calismadi && /rate limit|quota/i.test(s.hata ?? "") ? art_arda + 1 : 0;
     if (art_arda >= 2) console.log("İki soru üst üste kota hatası verdi; kalan sorular sorulmadan bırakılıyor (--devam ile sonra tamamlanır).");
+    // Her sorudan sonra kaydet: yarıda kalan bir koşu --devam ile sürer.
+    kaydet(sonuclar);
     console.log(
       `${s.calismadi ? "çalışmadı" : `${s.puan.otomatik}/5`} (${Math.round(s.sureMs / 1000)} sn)${s.notlar.length ? " — " + s.notlar.join(" ") : ""}`,
     );
   }
 
-  fs.writeFileSync(
-    path.join(dir, `${ad}.json`),
-    JSON.stringify(
-      { model, tarih: new Date().toISOString(), sonuclar },
-      null,
-      2,
-    ),
-  );
+  kaydet(sonuclar);
   fs.writeFileSync(path.join(dir, `${ad}.md`), rapor(model, sonuclar, sorular));
   const tamam = sonuclar.filter((s) => !s.calismadi);
   const toplam = tamam.reduce((t, s) => t + s.puan.otomatik, 0);
