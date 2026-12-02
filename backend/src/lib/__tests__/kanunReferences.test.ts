@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../supabase";
-import { findArticleReferences } from "../citationCheck";
+import { extractStatuteCitations, findArticleReferences } from "../citationCheck";
 import { keywordStems, searchKanunWithReferences } from "../kanunSearch";
 
 describe("findArticleReferences", () => {
@@ -148,5 +148,25 @@ describe("keyword fallback without the embedding model", () => {
     expect(results.map((r) => r.madde_no)).toEqual(["344", "299"]);
     expect(results[0].similarity).toBe(1);
     expect(db.rpc).not.toHaveBeenCalled();
+  });
+});
+
+// mikeTR: the compact local model writes citations in shapes the checker used
+// to miss, so its correct citations showed as unverified.
+describe("extractStatuteCitations, small-model shapes", () => {
+  it.each([
+    ["Türk Borçlar Kanunu (6098) maddesi 315 uyarınca", [["6098", "315"]]],
+    ["**Türk Borçlar Kanunu (6098) md. 355**: Yeni", [["6098", "355"]]],
+    ["**İcra ve İflas Kanunu (2004) md. 269/B**: Bo", [["2004", "269/B"]]],
+    ["metinlerde yer alan **Çek Kanunu (5941)** madde 7'yi", [["5941", "7"]]],
+    ["**Hukuk Muhakemeleri Kanunu (6100) md. 107**'ye göre", [["6100", "107"]]],
+    ["HMK'nın (Hukuk Muhakemeleri Kanunu) 372. maddesi uyarınca", [["6100", "372"]]],
+    ["İcra ve İflas Kanunu (İİK) md. 72'ye göre", [["2004", "72"]]],
+    ["Genel Sağlık Sigortası Kanunu (5510)**'nın **69. maddesi**", [["5510", "69"]]],
+    ["Tüketicinin Korunması hakkında Kanun (6502) md. 18 uyarınca", [["6502", "18"]]],
+    // A year in parentheses is not a law number.
+    ["Karar (2021) md. 5", []],
+  ])("reads %j", (text, expected) => {
+    expect(extractStatuteCitations(text).map((c) => [c.lawNo, c.madde])).toEqual(expected);
   });
 });

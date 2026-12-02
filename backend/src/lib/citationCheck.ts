@@ -90,6 +90,12 @@ function findLawMentions(text: string): Mention[] {
         add(m.index!, m[0].length, law?.no ?? null, law?.short ?? `${m[1]} s. K.`);
         numbered.add(mentions[mentions.length - 1]);
     }
+    // "Türk Borçlar Kanunu (6098) maddesi 315": ada eklenen parantez içi numara.
+    // Yalnızca veritabanındaki kanun numaraları; "(2021)" gibi yıllar atıf sayılmasın diye.
+    for (const m of text.matchAll(/\((\d{3,5})(?:\s+sayılı)?\)/gu)) {
+        const law = LAWS.find((l) => l.no === m[1]);
+        if (law) add(m.index!, m[0].length, law.no, law.short);
+    }
     // Bilinmeyen kısaltmalar: "XYZ md. 5" — veritabanında olmadığı varsayılır.
     // En az iki büyük harf aranır; "Geçici md. 1" gibi sözcükler kısaltma sayılmaz.
     for (const m of text.matchAll(new RegExp(`(?<![${WORD}])([${UPPER}]{2,5}[a-zçğıöşü]?)(?=\\s+(?:md\\.|m\\.)\\s*\\d)`, "gu"))) {
@@ -120,7 +126,12 @@ export function extractStatuteCitations(text: string): RawCitation[] {
         let next = i + 1;
         while (next < mentions.length && mentions[next].lawNo === mention.lawNo && mentions[next].label === mention.label && mentions[next].index - mention.end < 40) next++;
         if (next < mentions.length) windowEnd = Math.min(windowEnd, mentions[next].index);
-        const after = text.slice(mentions[next - 1].end, windowEnd);
+        // Markdown vurgusu ("**Çek Kanunu (5941)** madde 7") ve kanun adından sonraki
+        // parantez ("HMK'nın (Hukuk Muhakemeleri Kanunu) 372. maddesi") atlanır.
+        const after = text
+            .slice(mentions[next - 1].end, windowEnd)
+            .replace(/[*_]/g, "")
+            .replace(/^(?:\s*\)|\s*\([^()\n]{1,60}\))+/u, "");
 
         const m = after.match(ART_PREFIX) ?? after.match(ART_SUFFIX);
         if (!m) continue;
