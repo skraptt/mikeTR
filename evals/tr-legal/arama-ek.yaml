@@ -1,0 +1,40 @@
+# Kanun araması için ek sorular: yalnızca arama ölçümünde (arama-olc.ts --sorular)
+# kullanılır. Terim eşlemesine bakmadan yazıldı; eşlemenin eval sorularına göre
+# ezberlenip ezberlenmediğini bu sorular gösterir.
+sorular:
+  - id: ek-01
+    soru: Aldığım çamaşır makinesi bir ay sonra bozuldu, satıcı ilgilenmiyor. Ne isteyebilirim?
+    beklenen_maddeler: [{ kanun: "6502", madde: "11" }]
+  - id: ek-02
+    soru: Ev sahibim taşındıktan sonra depozitomu geri vermiyor.
+    beklenen_maddeler: [{ kanun: "6098", madde: "342" }]
+  - id: ek-03
+    soru: Patronum üç aydır maaşımı ödemiyor. İşi bırakırsam tazminat alabilir miyim?
+    beklenen_maddeler: [{ kanun: "4857", madde: "24" }]
+  - id: ek-04
+    soru: Babam vefat etti, annem ve iki kardeşim var. Miras nasıl bölünür?
+    beklenen_maddeler: [{ kanun: "4721", madde: "495" }]
+  - id: ek-05
+    soru: Arkadaşıma on bir yıl önce borç verdim, şimdi parayı isteyebilir miyim?
+    beklenen_maddeler: [{ kanun: "6098", madde: "146" }]
+  - id: ek-06
+    soru: Online aldığım ayakkabıyı beğenmedim, geri göndermek istiyorum.
+    beklenen_maddeler: [{ kanun: "6502", madde: "48" }]
+  - id: ek-07
+    soru: Apartman yönetimi aidatı artırdı, ödemek zorunda mıyım?
+    beklenen_maddeler: [{ kanun: "634", madde: "20" }]
+  - id: ek-08
+    soru: Maaşıma icra geldi, maaşımın ne kadarını kesebilirler?
+    beklenen_maddeler: [{ kanun: "2004", madde: "83" }]
+  - id: ek-09
+    soru: Belediye dükkânımı ruhsatsız diye mühürledi. Ne kadar sürede dava açmalıyım?
+    beklenen_maddeler: [{ kanun: "2577", madde: "7" }]
+  - id: ek-10
+    soru: Kefil olduğum arkadaşım krediyi ödemedi, banka benden istiyor.
+    beklenen_maddeler: [{ kanun: "6098", madde: "581" }]
+  - id: ek-11
+    soru: İşverenim beni sebepsiz yere kovdu, ihbar süresi verilmedi.
+    beklenen_maddeler: [{ kanun: "4857", madde: "17" }]
+  - id: ek-12
+    soru: Kiracım kira süresi bittiği halde evden çıkmıyor.
+    beklenen_maddeler: [{ kanun: "6098", madde: "347" }]

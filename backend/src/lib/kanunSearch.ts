@@ -1,5 +1,6 @@
 import type { Db } from "./supabase";
 import { findArticleReferences } from "./citationCheck";
+import { hukukiTerimler } from "./kanunTerimleri";
 
 export type KanunMaddesiMatch = {
   id: string;
@@ -186,23 +187,36 @@ export async function searchKanunMaddeleri(
     query: string;
     limit: number;
     matchThreshold: number;
+    /** Adds the statute's terms for everyday wording (lib/kanunTerimleri); default on. */
+    termExpansion?: boolean;
   },
 ): Promise<KanunMaddesiMatch[]> {
   const provider = getEmbeddingProvider();
-  const [embedding] = await createTextEmbeddings([params.query], provider);
-  return await retryWithBackoff(async () => {
-    const { data, error } = await db.rpc(EMBEDDING_PROVIDERS[provider].matchFunction, {
-      query_embedding: embedding,
-      match_count: params.limit,
-      match_threshold: params.matchThreshold,
-    });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    return (data ?? []) as KanunMaddesiMatch[];
-  });
+  const terms = params.termExpansion === false ? [] : hukukiTerimler(params.query);
+  // Each term gets its own query: two concepts in one embedding ("istifa" and
+  // "kıdem") pull it between two laws and neither article ranks well.
+  const texts = terms.length ? terms.map((t) => `${params.query} ${t}`) : [params.query];
+  const embeddings = await createTextEmbeddings(texts, provider);
+  const lists = await Promise.all(
+    embeddings.map((embedding) =>
+      retryWithBackoff(async () => {
+        const { data, error } = await db.rpc(EMBEDDING_PROVIDERS[provider].matchFunction, {
+          query_embedding: embedding,
+          match_count: params.limit,
+          match_threshold: params.matchThreshold,
+        });
+        if (error) throw new Error(error.message);
+        return (data ?? []) as KanunMaddesiMatch[];
+      }),
+    ),
+  );
+  if (lists.length === 1) return lists[0];
+  const best = new Map<string, KanunMaddesiMatch>();
+  for (const m of lists.flat()) {
+    const prev = best.get(m.id);
+    if (!prev || prev.similarity < m.similarity) best.set(m.id, m);
+  }
+  return [...best.values()].sort((x, y) => y.similarity - x.similarity).slice(0, params.limit);
 }
 
 // A bare reference like "HMK 107" carries almost no meaning for the embedding

@@ -2,11 +2,13 @@
  * Kanun aramasını modelsiz ölçer: her sorunun beklenen maddesi arama
  * sonuçlarında kaçıncı sırada çıkıyor?
  *
- *   npx tsx scripts/eval/arama-olc.ts [--model-sonuclari <dosya.json>]
+ *   npx tsx scripts/eval/arama-olc.ts [--model-sonuclari <dosya.json>] [--sorular <dosya.yaml>]
  *
  * Sorgular: sorunun tam metni ve (verilirse) bir model koşusunda modelin
- * kendi yazdığı arama ifadeleri. Yöntemler: anlam (BGE-M3), anahtar kelime
- * ve ikisinin sıra birleştirmesi (RRF). Asıl araç modele ilk 6 sonucu ve
+ * kendi yazdığı arama ifadeleri. Yöntemler: anlam (BGE-M3), anahtar kelime,
+ * ikisinin sıra birleştirmesi (RRF) ve "terimli": aracın kullandığı, gündelik
+ * ifadelerin kanun terimlerini sorguya ekleyen anlam araması (lib/kanunTerimleri).
+ * "anlam" eşlemesiz yapılır, böylece eşlemenin katkısı görülür. Asıl araç modele ilk 6 sonucu ve
  * yalnızca benzerliği 0,5'in üstündekileri verir; tablo ikisini de gösterir.
  */
 import "dotenv/config";
@@ -19,6 +21,7 @@ import {
   searchKanunMaddeleri,
   type KanunMaddesiMatch,
 } from "../../src/lib/kanunSearch";
+import { hukukiTerimler } from "../../src/lib/kanunTerimleri";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const DERIN = 50;
@@ -29,7 +32,8 @@ const RRF_K = 60;
 type Madde = { kanun: string; madde: string };
 type Soru = { id: string; soru: string; beklenen_maddeler?: Madde[] };
 type Sira = { sira: number | null; benzerlik: number | null };
-type Yontem = "anlam" | "kelime" | "birlesik";
+const YONTEMLER = ["anlam", "kelime", "birlesik", "terimli"] as const;
+type Yontem = (typeof YONTEMLER)[number];
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -56,9 +60,12 @@ function siraBul(liste: KanunMaddesiMatch[], hedef: Madde): Sira {
 }
 
 async function ara(db: ReturnType<typeof createServerSupabase>, sorgu: string) {
-  const anlam = await searchKanunMaddeleri(db, { query: sorgu, limit: DERIN, matchThreshold: 0 });
+  const anlam = await searchKanunMaddeleri(db, { query: sorgu, limit: DERIN, matchThreshold: 0, termExpansion: false });
   const kelime = await searchKanunByKeywords(db, { query: sorgu, limit: DERIN });
-  return { anlam, kelime, birlesik: rrf([anlam, kelime]) } satisfies Record<Yontem, KanunMaddesiMatch[]>;
+  const terimli = hukukiTerimler(sorgu).length
+    ? await searchKanunMaddeleri(db, { query: sorgu, limit: DERIN, matchThreshold: 0 })
+    : anlam;
+  return { anlam, kelime, birlesik: rrf([anlam, kelime]), terimli } satisfies Record<Yontem, KanunMaddesiMatch[]>;
 }
 
 /** Birden çok sorguda en iyi sıra: model aramaların hepsinin sonucunu görür. */
@@ -72,9 +79,8 @@ function enIyi(siralar: Sira[]): Sira {
 const goster = (s: Sira) => (s.sira === null ? "—" : `${s.sira}${s.benzerlik !== null ? ` (${s.benzerlik.toFixed(2)})` : ""}`);
 
 async function main() {
-  const set = parseYaml(fs.readFileSync(path.join(ROOT, "evals/tr-legal/sorular.yaml"), "utf8")) as {
-    sorular: Soru[];
-  };
+  const soruDosyasi = arg("sorular") ? path.resolve(arg("sorular")!) : path.join(ROOT, "evals/tr-legal/sorular.yaml");
+  const set = parseYaml(fs.readFileSync(soruDosyasi, "utf8")) as { sorular: Soru[] };
   const modelSorgulari = new Map<string, string[]>();
   const dosya = arg("model-sonuclari");
   if (dosya) {
@@ -96,8 +102,9 @@ async function main() {
     o.toplam++;
     if (s.sira !== null && s.sira <= ARAC_LIMITI) {
       o.ilk6++;
-      // Eşik yalnızca anlam aramasında anlamlı (kelime puanı başka ölçek).
-      if (yontem !== "anlam" || (s.benzerlik ?? 0) >= ARAC_ESIGI) o.esikli++;
+      // Eşik yalnızca anlam aramalarında anlamlı (kelime puanı başka ölçek).
+      const anlamsal = yontem === "anlam" || yontem === "terimli";
+      if (!anlamsal || (s.benzerlik ?? 0) >= ARAC_ESIGI) o.esikli++;
     }
   };
 
@@ -107,31 +114,39 @@ async function main() {
     const modelinkiler = await Promise.all((modelSorgulari.get(q.id) ?? []).map((s) => ara(db, s)));
     for (const hedef of q.beklenen_maddeler) {
       const hucre: string[] = [];
-      for (const y of ["anlam", "kelime", "birlesik"] as Yontem[]) {
+      for (const y of YONTEMLER) {
         const s = siraBul(tam[y], hedef);
         say(`soru/${y}`, s, y);
         hucre.push(goster(s));
       }
       if (dosya) {
-        for (const y of ["anlam", "kelime", "birlesik"] as Yontem[]) {
+        for (const y of YONTEMLER) {
           const s = enIyi(modelinkiler.map((m) => siraBul(m[y], hedef)));
           say(`model/${y}`, s, y);
           hucre.push(modelinkiler.length ? goster(s) : "arama yok");
         }
       }
       const ilkAnlam = tam.anlam.slice(0, 3).map((m) => `${m.kanun_no}/${m.madde_no}`).join(", ");
-      satirlar.push(`| ${q.id} | ${hedef.kanun} md. ${hedef.madde} | ${hucre.join(" | ")} | ${ilkAnlam} |`);
+      const terimler = hukukiTerimler(q.soru).join("; ") || "—";
+      satirlar.push(`| ${q.id} | ${hedef.kanun} md. ${hedef.madde} | ${hucre.join(" | ")} | ${ilkAnlam} | ${terimler} |`);
     }
   }
 
-  const baslik = dosya
-    ? "| Soru | Beklenen | Soru: anlam | Soru: kelime | Soru: birleşik | Model: anlam | Model: kelime | Model: birleşik | Soru ile anlamda ilk 3 |\n|---|---|---|---|---|---|---|---|---|"
-    : "| Soru | Beklenen | Anlam | Kelime | Birleşik | Anlamda ilk 3 |\n|---|---|---|---|---|---|";
+  const sutunlar = [
+    ...YONTEMLER.map((y) => (dosya ? `Soru: ${y}` : y)),
+    ...(dosya ? YONTEMLER.map((y) => `Model: ${y}`) : []),
+  ];
+  const baslik = [
+    `| Soru | Beklenen | ${sutunlar.join(" | ")} | Soru ile anlamda ilk 3 | Eşlenen terimler |`,
+    `|${"---|".repeat(sutunlar.length + 4)}`,
+  ].join("\n");
   const ozetSatirlari = Object.entries(ozet).map(
     ([ad, o]) => `| ${ad} | ${o.ilk6}/${o.toplam} | ${o.esikli}/${o.toplam} |`,
   );
   const rapor = [
     `# Kanun araması ölçümü — ${new Date().toISOString().slice(0, 10)}`,
+    "",
+    `Sorular: ${path.relative(ROOT, soruDosyasi)}`,
     "",
     `Hücre: beklenen maddenin sırası (anlam aramasında benzerlik). "—": ilk ${DERIN} içinde yok.`,
     "",
@@ -147,7 +162,8 @@ async function main() {
     ...satirlar,
     "",
   ].join("\n");
-  const cikti = path.join(ROOT, "evals/tr-legal/sonuclar", `arama-${new Date().toISOString().slice(0, 10)}.md`);
+  const ek = arg("sorular") ? `-${path.basename(soruDosyasi, path.extname(soruDosyasi))}` : "";
+  const cikti = path.join(ROOT, "evals/tr-legal/sonuclar", `arama-${new Date().toISOString().slice(0, 10)}${ek}.md`);
   fs.writeFileSync(cikti, rapor);
   console.log(rapor);
   console.log(`→ ${path.relative(ROOT, cikti)}`);
