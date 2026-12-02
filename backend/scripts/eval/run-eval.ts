@@ -33,8 +33,11 @@ import { buildSystemPrompt } from "../../src/modules/chat/engine/prompts";
 import {
   KANUN_TOOLS,
   KANUN_TOOL_NAMES,
+  createKanunTurnGuard,
+  kanunGuardBlock,
   runKanunSearch,
 } from "../../src/modules/chat/engine/tools/kanunTools";
+import { usesDesktopStarterChatPreset } from "../../src/lib/llm/desktopStarter";
 import {
   ICTIHAT_TOOLS,
   ICTIHAT_TOOL_NAMES,
@@ -134,6 +137,10 @@ async function soruCalistir(
   const baslangic = Date.now();
   const araclar: AracKaydi[] = [];
   const getirilenMaddeler = new Set<string>();
+  // Uygulamadaki gibi: tekrarlanan arama yapılmaz; küçük yerel model bir
+  // kez engellenince araçlar geri çekilir.
+  let kanunGuard = createKanunTurnGuard();
+  const araclariCek = usesDesktopStarterChatPreset(model);
   const ictihatOlaylari: (IctihatSearchEvent | IctihatDecisionEvent)[] = [];
 
   const runTools = async (
@@ -145,7 +152,14 @@ async function soruCalistir(
       araclar.push(kayit);
       let content: string;
       try {
-        if (call.name === KANUN_TOOL_NAMES.search) {
+        const engel =
+          call.name === KANUN_TOOL_NAMES.search
+            ? kanunGuardBlock(kanunGuard, call.input)
+            : null;
+        if (engel) {
+          kayit.hata = "koruma: arama yapılmadı";
+          content = engel;
+        } else if (call.name === KANUN_TOOL_NAMES.search) {
           const r = await runKanunSearch(db, call.input);
           for (const hit of r.event.results)
             getirilenMaddeler.add(`${hit.kanun_no}|${hit.madde_no}`);
@@ -191,6 +205,7 @@ async function soruCalistir(
       ictihatOlaylari.length = 0;
     }
     hata = undefined;
+    kanunGuard = createKanunTurnGuard();
     try {
       const result = await streamChatWithTools({
         model,
@@ -198,6 +213,7 @@ async function soruCalistir(
         messages: [{ role: "user", content: q.soru }],
         tools: [...KANUN_TOOLS, ...ICTIHAT_TOOLS, ...HESAP_TOOLS] as never,
         maxIterations: 10,
+        withdrawTools: araclariCek ? () => kanunGuard.refused : undefined,
         // Yanıt vermeyi bırakan bir sağlayıcı soruyu saatlerce bekletmesin.
         abortSignal: AbortSignal.timeout(DENEME_SURESI_MS),
         runTools,

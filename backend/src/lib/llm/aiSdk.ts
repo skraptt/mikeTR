@@ -530,20 +530,18 @@ export async function streamAiSdk(
       // where it is classified and the caller reports it once
       // (MIKE-BACKEND-C). Every failure still arrives through fullStream.
       onError: () => {},
-      ...(config.courtlistenerCitationReminder
-        ? {
-            prepareStep: ({
-              steps,
-            }: {
-              steps: Array<{ toolCalls: Array<{ toolName: string }> }>;
-            }) =>
-              usesCourtlistenerTool(steps)
-                ? {
-                    system: `${params.systemPrompt}\n\n${COURTLISTENER_CITATION_REMINDER}`,
-                  }
-                : undefined,
-          }
-        : {}),
+      prepareStep: ({
+        steps,
+      }: {
+        steps: Array<{ toolCalls: Array<{ toolName: string }> }>;
+      }) => {
+        const step: { system?: string; activeTools?: string[] } = {};
+        if (config.courtlistenerCitationReminder && usesCourtlistenerTool(steps)) {
+          step.system = `${params.systemPrompt}\n\n${COURTLISTENER_CITATION_REMINDER}`;
+        }
+        if (steps.length > 0 && params.withdrawTools?.()) step.activeTools = [];
+        return step.system || step.activeTools ? step : undefined;
+      },
     });
 
     for await (const part of result.stream) {
