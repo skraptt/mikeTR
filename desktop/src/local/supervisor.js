@@ -197,7 +197,7 @@ function findSoffice() {
 
 // --- The boot sequence ------------------------------------------------------
 
-async function startLocalStack(app, status = () => {}) {
+async function startLocalStack(app, status = () => {}, { modelTag = "qwen3.5:2b" } = {}) {
   if (running) return { frontendUrl: FRONTEND_URL };
   if (booting) throw new Error("local stack is already starting");
   const paths = stackPaths(app);
@@ -333,11 +333,13 @@ async function startLocalStack(app, status = () => {}) {
         BACKEND_PUBLIC_URL: BACKEND_URL,
         DOWNLOAD_SIGNING_SECRET: secrets.downloadSigningSecret,
         USER_API_KEYS_ENCRYPTION_SECRET: secrets.userApiKeysEncryptionSecret,
-        OLLAMA_BASE_URL: "http://127.0.0.1:11434/v1",
-        // mikeTR: statute search embeds the query with BGE-M3 on the user's
-        // Ollama; without it the search falls back to keyword matching.
+        OLLAMA_BASE_URL: "http://127.0.0.1:42816/v1",
+        MIKE_DESKTOP_LOCAL_MODEL: modelTag,
+        // mikeTR: statute search embeds the query with BGE-M3 on the app's
+        // managed runtime; without the model it falls back to keyword
+        // matching.
         EMBEDDING_PROVIDER: "bge-m3",
-        OLLAMA_URL: "http://127.0.0.1:11434",
+        OLLAMA_URL: "http://127.0.0.1:42816",
         // The backend's per-IP rate limits (backend/src/app.ts) are sized for
         // a shared server where one IP is one client among many. Here every
         // request is 127.0.0.1 and there is exactly one user, so the server

@@ -13,7 +13,12 @@ import type { Db } from "../../../lib/supabase";
 import { buildUserMcpTools } from "../../../lib/mcpConnectors";
 import { buildGoogleDriveTools } from "../../../lib/integrations/googleDrive";
 import { COURTLISTENER_TOOLS } from "./tools/courtlistenerTools";
-import { KANUN_TOOLS, buildKanunCitationsEvent } from "./tools/kanunTools";
+import {
+  KANUN_TOOLS,
+  buildKanunCitationsEvent,
+  createKanunTurnGuard,
+} from "./tools/kanunTools";
+import { usesDesktopStarterChatPreset } from "../../../lib/llm/desktopStarter";
 import { ICTIHAT_TOOLS, buildIctihatCitationsEvent } from "./tools/ictihatTools";
 import { HESAP_TOOLS } from "./tools/hesapTools";
 import {
@@ -379,6 +384,7 @@ export async function runLLMStream(params: {
   const courtlistenerTurnState: CourtlistenerTurnState = {
     casesByClusterId: new Map(),
   };
+  const kanunGuard = createKanunTurnGuard();
   let fullText = "";
   let iterText = "";
   let iterVisibleText = "";
@@ -532,6 +538,11 @@ export async function runLLMStream(params: {
       // past it into llm/aiSdk loads the real SDK module into suites that only
       // ever wanted the mock, which broke unrelated tests at random.
       maxIterations: params.maxIterations ?? 16,
+      // mikeTR: the compact local model keeps calling a refused search; take
+      // the tools away instead so it writes the answer.
+      withdrawTools: usesDesktopStarterChatPreset(selectedModel)
+        ? () => kanunGuard.refused
+        : undefined,
       apiKeys,
       reasoning: params.reasoning ?? "high",
       abortSignal: signal,
@@ -644,6 +655,7 @@ export async function runLLMStream(params: {
           {
             connectorApprovals: connectorApprovals && includeAskInputs,
             userEmail,
+            kanunGuard,
           },
         );
         throwIfAborted(signal);

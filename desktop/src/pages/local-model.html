@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yerel yapay zekâ · mikeTR</title>
+    <link rel="stylesheet" href="local-model.css" />
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">MİKETR BU MAC'TE</p>
+      <h1>Sizin çalışma alanınız. Sizin modeliniz.</h1>
+      <p class="intro">Bu Mac'te ücretsiz, açık kaynak yapay zekâyla başlayın. Hesap, API anahtarı ya da ek uygulama gerekmez; belgeleriniz bilgisayarınızdan çıkmaz.</p>
+      <section class="surface" aria-labelledby="model-heading">
+        <div class="heading-row">
+          <div>
+            <h2 id="model-heading">Mac'iniz kontrol ediliyor…</h2>
+            <p id="model-detail" class="muted">Donanımınıza uygun küçük bir başlangıç modeli seçiliyor.</p>
+          </div>
+          <span class="text-status" id="state">Kontrol ediliyor</span>
+        </div>
+        <p id="hardware" class="muted"></p>
+        <p>Kısa taslaklar, özetler ve bilgi çıkarma işleri için uygundur. Kanun maddesi araması için BGE-M3 arama modeli de birlikte iner. Cevapları kaynaklarla karşılaştırın; bu başlangıç modeli doğrulanmış bir hukuk uzmanı değildir.</p>
+        <p class="muted">İndirme için internet gerekir. Kurulduktan sonra model bu Mac'te çalışır. Dış kaynak araması başlangıçta kapalıdır; başka sağlayıcılar ya da araçlar bağlarsanız veriler o hizmetlere gidebilir.</p>
+        <div id="progress-area" hidden>
+          <label for="progress" id="progress-label">İndirme hazırlanıyor…</label>
+          <progress id="progress" max="1" value="0"></progress>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+        <p id="error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="install" type="button" class="primary" disabled>Kontrol ediliyor…</button>
+          <button id="cancel" type="button" hidden>İndirmeyi iptal et</button>
+          <button id="continue" type="button">Yerel model olmadan devam et</button>
+        </div>
+        <p class="small muted" id="no-model">Model olmadan da dosyalarınızı düzenleyebilir, kanun ve içtihat arayabilir ya da Ayarlar'dan bir yapay zekâ sağlayıcısı bağlayabilirsiniz. Yerel modeli daha sonra mikeTR → Yerel yapay zekâ menüsünden indirebilirsiniz.</p>
+      </section>
+      <section id="measurement" class="surface" hidden aria-labelledby="check-heading">
+        <div class="heading-row">
+          <div><h2 id="check-heading">Bu Mac'te bir ölçüm</h2><p class="muted">Küçük, yapay bir bilgi çıkarma denemesi; hukuki bir başarı ölçüsü değildir.</p></div>
+          <button id="benchmark" type="button">Ölçümü çalıştır</button>
+        </div>
+        <p id="results">Cevap süresini ve modelin bilinen üç bilgiyi doğru çıkarıp çıkarmadığını ölçer.</p>
+        <p class="small muted">Bu, modeli kısa bir örnekle dener; gerçek sohbet ve belge işleri çok daha uzun sürebilir. Ölçümler bu Mac'te kalır; belgelerinizdeki doğruluğu göstermez ve modeli ücretli hukuk ürünleriyle karşılaştırmaz.</p>
+      </section>
+      <details class="surface" id="growth">
+        <summary>Büronuzun kendi yapay zekâsına doğru</summary>
+        <ol>
+          <li><strong>Ücretsiz başlayın.</strong> Yerel modeli kullanın, talimatlarınızı ve belgelerinizi ekleyin. Düzelttiğiniz cevapları not edin.</li>
+          <li><strong>İşinizi ölçün.</strong> Beklenen cevapları ve atıflarıyla gözden geçirilmiş örnekler toplayın. Ayrı bir değerlendirme seti tutun.</li>
+          <li><strong>Sonraki adımı seçin.</strong> Önce talimatları ve belge aramasını iyileştirin. Ölçümler bir eksik gösterirse daha büyük bir modeli, büronuza ait bir sunucuyu ya da denetimli ince ayarı değerlendirin.</li>
+        </ol>
+        <p>Sohbetler modeli kendiliğinden eğitmez. Eğitim, büronuzun gözden geçirip onayladığı örneklerle yapılmalıdır. Bu sürüm temel modelleri çalıştırır.</p>
+        <div class="actions">
+          <button id="export" type="button">Kurulum özetini kaydet</button>
+          <a href="https://github.com/skraptt/mikeTR#kurulum" target="_blank" rel="noreferrer">Sunucu kurulum rehberi</a>
+        </div>
+        <p id="export-status" role="status" class="small muted"></p>
+      </details>
+      <footer>
+        <a href="https://github.com/skraptt/mikeTR" target="_blank" rel="noreferrer">mikeTR kaynak kodu</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://huggingface.co/Qwen/Qwen3.5-2B" id="model-source" target="_blank" rel="noreferrer">Model ve Apache 2.0 lisansı</a>
+        <span aria-hidden="true"> · </span>
+        <button id="server" type="button" class="text-button">Sunucuya bağlan</button>
+      </footer>
+    </main>
+    <script src="local-model.js"></script>
+  </body>
+</html>

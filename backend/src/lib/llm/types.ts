@@ -130,6 +130,12 @@ export type StreamChatParams = {
      */
     requireTools?: boolean;
     /**
+     * Checked before every model step after the first; true sends that step
+     * with no tools, so the model has to answer from what it has. Adapters
+     * that cannot change tools between steps ignore it.
+     */
+    withdrawTools?: () => boolean;
+    /**
      * AI SDK reasoning effort. Bulk extraction jobs should leave this unset;
      * the SDK adapter maps an omitted level to "none" to save tokens and
      * latency.

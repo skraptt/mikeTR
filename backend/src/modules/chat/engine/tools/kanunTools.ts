@@ -112,6 +112,50 @@ export async function runKanunSearch(
     }
 }
 
+// mikeTR: the compact local model repeats the same statute search until the
+// tool-round limit ends the turn without an answer (eval: usul-01 searched
+// "belirsiz alacak davası HMK 107" ten times with HMK 107 already first). A
+// repeated query gets a refusal instead of a new search. The small model
+// ignores that refusal too, so for it the caller also withdraws the tools
+// once one was refused (see `refused`), which leaves it to answer.
+export type KanunTurnGuard = {
+    queries: Set<string>;
+    /** True once a repeated search was refused in this answer. */
+    refused: boolean;
+};
+
+export function createKanunTurnGuard(): KanunTurnGuard {
+    return { queries: new Set(), refused: false };
+}
+
+function normalizedKanunQuery(query: string): string {
+    return query
+        .toLocaleLowerCase("tr")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+}
+
+/**
+ * Returns the tool result to give the model instead of searching, or null
+ * when the search should run (and is then remembered).
+ */
+export function kanunGuardBlock(
+    guard: KanunTurnGuard,
+    args: Record<string, unknown>,
+): string | null {
+    const query = typeof args.query === "string" ? normalizedKanunQuery(args.query) : "";
+    if (!query) return null;
+    if (guard.queries.has(query)) {
+        guard.refused = true;
+        return JSON.stringify({
+            ok: false,
+            error: "This exact search was already run in this answer; its results are above. Do not repeat it. Write the answer from the results you have, or search once for a different legal concept.",
+        });
+    }
+    guard.queries.add(query);
+    return null;
+}
+
 function retrievedKey(kanunNo: string, maddeNo: string): string {
     return `${kanunNo}|${maddeNo}`;
 }

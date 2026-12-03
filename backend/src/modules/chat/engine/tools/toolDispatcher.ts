@@ -12,6 +12,8 @@ import { normalizeCaseDocument } from "../../../../lib/sourceDocuments";
 import {
   KANUN_TOOL_NAMES,
   runKanunSearch,
+  kanunGuardBlock,
+  type KanunTurnGuard,
   type KanunSearchEvent,
 } from "./kanunTools";
 import {
@@ -308,6 +310,8 @@ export async function runToolCalls(
      * Without it, a connector write that needs approval is refused.
      */
     connectorApprovals?: boolean;
+    /** Turn-wide statute search guard (repeats and the small-model budget). */
+    kanunGuard?: KanunTurnGuard;
     /**
      * The caller's authenticated email, for the per-document write check
      * edit_document runs (direct grants are keyed by email).
@@ -880,6 +884,11 @@ export async function runToolCalls(
       });
     } else if (tc.function.name === KANUN_TOOL_NAMES.search) {
       const query = typeof args.query === "string" ? args.query.trim() : "";
+      const blocked = options.kanunGuard ? kanunGuardBlock(options.kanunGuard, args) : null;
+      if (blocked) {
+        toolResults.push({ role: "tool", tool_call_id: tc.id, content: blocked });
+        continue;
+      }
       write(`data: ${JSON.stringify({ type: "kanun_search_start", query })}\n\n`);
       const { event, content } = await runKanunSearch(db, args);
       write(`data: ${JSON.stringify(event)}\n\n`);

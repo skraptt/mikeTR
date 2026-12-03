@@ -528,6 +528,7 @@ export async function prepareProjectChatStream(
             nonce,
             "append",
             { timeZone, now: new Date(), userSentAt },
+            selectedModel,
         );
 
         const workflowStore = await buildWorkflowStore(userId, userEmail, db);

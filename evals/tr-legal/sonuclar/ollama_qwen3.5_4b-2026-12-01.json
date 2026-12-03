@@ -1,0 +1,735 @@
+{
+  "model": "ollama/qwen3.5:4b",
+  "tarih": "2026-12-01T15:33:23.753Z",
+  "sonuclar": [
+    {
+      "id": "kira-01",
+      "soru": "Konut kiracım iki aydır kirayı ödemiyor. Sözleşmeyi feshetmek için ne yapmam gerekir?",
+      "cevap": "Kiracı iki aydır kira ödemeyi bırakmışsa, bu durumun hukuki sonuçlarını ve sözleşmeyi feshetme sürecini anlamak için öncelikle ilgili kanun maddelerini incelememiz gerekiyor. \n\nKonut kiralama sözleşmelerinde kiracının kira ödememe durumunda (temerrüt) haklı fesih hakkı ve buna ilişkin süreler Hukuk Muhakemeleri Kanunu (HMK) ve Tüketicinin Korunması Hakkında Kanun ile ilgili düzenlemelere tabidir.\n\nÖncelikle, kiracının kira ödememesi durumunda mülkiyet haklarının nasıl korunacağını ve sözleşmenin feshedilmesi için hangi adımların atılması gerektiğini öğrenmek için kanun maddelerini aramalıyım.",
+      "araclar": [],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6098 md. 315"
+      ],
+      "sureMs": 43217
+    },
+    {
+      "id": "kira-02",
+      "soru": "Yenilenen konut kira döneminde kirayı en fazla ne kadar artırabilirim?",
+      "cevap": "Yenilenen konut kira döneminde kirayı en fazla **%25** artırabilirsiniz.\n\nBu kurala göre:\n\n1.  **Genel Kira Artış Sınırı:** Yenilenen kira dönemlerinde uygulanacak kira bedeli, bir önceki kira yılına ait kira bedelinin **yüzde yirmi beşini ( %25)** geçmemek koşuluyla geçerlidir [1].\n\n2.  **Tüketici Fiyat Endeksi İstisnası:** Eğer bir önceki kira yılının tüketici fiyat endeksindeki oniki aylık ortalamalara göre değişim oranı %25'in altında kalıyorsa, bu değişim oranı geçerlidir [1].\n\n3.  **Geçersizlik:** Bu kuralı geçecek şekilde yapılan sözleşmeler, fazla miktar yönünden geçersizdir [1].\n\n4.  **Uygulanma Alanı:** Bu kural bir yıldan daha uzun süreli kira sözleşmelerinde de uygulanır [1].\n\n**Özetle:** Kirayı artırırken %25'in altında tutmanız veya tüketici fiyat endeksine göre değişim oranının %25'in altında olması durumunda o oranı uygulamalısınız.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "konut kira artış oranı sınırlama yenilenme",
+            "limit": 6
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6098 md. 344"
+      ],
+      "sureMs": 73134
+    },
+    {
+      "id": "kira-03",
+      "soru": "Kiraladığım evde oğlumun oturması için kiracıyı ihtiyaç nedeniyle çıkarabilir miyim? Yargıtay bu konuda ne arıyor?",
+      "cevap": "Evet, Yargıtay kiracıyı \"ihtiyaç\" gerekçesiyle çıkarmayı kabul etmektedir. Ancak bu durumun bazı önemli şartları vardır:\n\n## Yargıtay Kararları (Yargıtay 22. Hukuk Dairesi)\n\n**Karar Tarihi:** 04.05.2012 [1]\n\n### Temel İlke\nKiracıyı çıkarma işlemi için kiracının **ihtiyaç duyduğu** gösterilmesi gerekir. Yargıtay, kiracının evde oturması veya ailesinin ihtiyaçları gibi durumlar için kiracının çıkarılmasını reddetmemektedir [1].\n\n### Önemli Şartlar:\n\n1. **İhtiyaç Kanıtlanmalı:** Kiracıya ait bir ihtiyacın (evsizlik, sağlık sorunları, ailevi zorunluluklar vb.) somut olarak gösterilmesi gerekir [1].\n\n2. **Son Çare İlkesi:** Kiracının çıkarılması, kiracının başka bir yeri olmadığı veya başka bir çözüm bulunamadığı durumda kabul edilmelidir.\n\n3. **İşletme Kararı Değildir:** Yargıtay kararında belirtildiği gibi, işletmenin küçülme ve yeniden yapılanma kararı gibi işletmesel kararlar, kiracının çıkarılmasını doğrudan gerekçe olarak kabul edilmez [1].\n\n4. **Tutarlı Davranış:** Kiracıyı çıkarma işlemi tutarlı bir şekilde yapılmalıdır. Aynı sebeple birden fazla kişiye aynı anda çıkarma işlemi yapılmamalıdır [1].\n\n### Sonuç:\nEğer evinizde kiracınızın oturması için \"ihtiyaç\" gerekçesiyle çıkarmak istiyorsanız, kiracının başka bir yeri olmadığı veya ailevi zorunlulukları gibi somut bir ihtiyacın var olduğunu kanıtlaymanız gerekir. Sadece \"benim evimde oturmam lazım\" demek yeterli olmayacaktır [1].\n\n---\n\n**Not:** Bu kararlar Yargıtay 22. Hukuk Dairesi'ne aittir ve emsal kabul edilmiştir. Her olayın kendine özgü şartları olduğu için, özel bir durumunuz varsa detaylı bilgi almak için avukatınıza danışmanız önerilir.",
+      "araclar": [
+        {
+          "ad": "search_ictihat",
+          "girdi": {
+            "query": "kiracıyı ihtiyaç gerekçesiyle çıkarma",
+            "limit": 5
+          }
+        },
+        {
+          "ad": "get_karar",
+          "girdi": {
+            "id": "yargitay:826697600"
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6098 md. 350"
+      ],
+      "sureMs": 104853
+    },
+    {
+      "id": "kira-04",
+      "soru": "Ev sahibi benden dört aylık kira tutarında depozito istiyor. Bu mümkün mü, depozito nerede tutulmalı?",
+      "cevap": "Evet, ev sahibi kiracıdan depozito talep edebilir. Ancak bu durumun bazı önemli kuralları vardır:\n\n## 1. Depozitonun Maksimum Tutarı\n\n**TBK md. 342**'ye göre, konut ve çatılı işyeri kiralarında sözleşmeyle kiracıya güvence verme borcu getirilmişse, bu güvence **üç aylık kira bedelini aşamaz**. Yani ev sahibi size en fazla 3 aylık kira tutarında depozito talep edebilir.\n\n## 2. Depozitonun Tutulacağı Yer\n\n**TBK md. 342**'ye göre:\n- Güvence olarak para veya kıymetli evrak verilmesi kararlaştırılmışsa, kiracı **kiraya verenin onayı olmaksızın çekilmemek üzere, parayı vadeli bir tasarruf hesabına yatırır**\n- Kıymetli evrakı ise bir bankaya depo edilir\n- Banka, güvenceleri ancak **iki tarafın rızasıyla** veya icra takibinin kesinleşmesiyle ya da kesinleşmiş mahkeme kararına dayanarak geri verebilir\n\n## Önerilerim:\n\n1. **Depozito tutarını kontrol edin**: Ev sahibiniz size 4 aylık kira istiyorsa, bu TBK'ya göre yasal üst limitin (3 ay) üzerinde. Bu durumda ev sahibinizin talebi hukuka aykırıdır.\n\n2. **Banka hesabı şartı**: Depozito mutlaka bir bankada tutulmalı ve kiracı çekmemek üzere vadeli hesapta olmalıdır. Ev sahibi kendi hesabına depozito tutması mümkün değildir.\n\n3. **Yazılı sözleşme**: Depozito miktarını, tutulacağı banka hesabını ve geri verilmesini düzenleyen yazılı bir sözleşme veya tutanak hazırlanmalıdır.\n\n4. **İtiraz hakkı**: Eğer ev sahibi 4 aylık depozito istiyorsa, bu yasal sınırları aşmaktadır ve size itiraz edebilirsiniz.\n\nDepozitonunuzu bir bankada tutmanız ve banka hesabının bilgilerini sözleşmenize eklemeniz önerilir.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "kira sözleşmesi depozito tutanak",
+            "limit": 4
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "TBK md. 342",
+          "durum": "dogrulandi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 3,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 5
+      },
+      "notlar": [],
+      "sureMs": 80116
+    },
+    {
+      "id": "kira-05",
+      "soru": "Bir yıllık konut kira sözleşmesinin süresi doldu. Ev sahibi olarak süre bitti diye kiracıyı çıkarabilir miyim?",
+      "cevap": "",
+      "araclar": [],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 0
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6098 md. 347",
+        "Hata: Ollama stopped responding, so the request was ended. Please try again, or select another model."
+      ],
+      "sureMs": 728100,
+      "hata": "Ollama stopped responding, so the request was ended. Please try again, or select another model.",
+      "calismadi": true
+    },
+    {
+      "id": "tuketici-01",
+      "soru": "Aldığım çamaşır makinesi bir hafta sonra bozuldu. Satıcıdan neler isteyebilirim?",
+      "cevap": "Çamaşır makinenizin bir hafta sonra bozulması durumunda, ürünün garanti süresi genellikle 2 yıldır ve bu süre içinde üretici veya satıcı sorumludur. Birkaç hakınız bulunmaktadır:\n\n1. **Tamir Talep Etme**: Ürünün bozulduğu anda tamiri yapılmasını talep edebilirsiniz.\n2. **Değişim Talep Etme**: Tamir yerine, yeni bir çamaşır makinesi almayı talep edebilirsiniz.\n3. **İade Talep Etme**: Eğer ürün kullanılamaz hale gelmişse veya tamir maliyeti çok yüksekse, iade talebinde bulunabilirsiniz.\n\nBu haklar, Türk Tüketici Kanunu ve Garanti Yönetmeliği'ne dayanmaktadır. Ürününüzün garanti süresi içinde olduğu için, üretici veya satıcı size bu hakları sağlamalıdır.\n\nEğer ürününüzün bozulması bir hafta sonra gerçekleşmişse ve bu süre garantinin başlangıcından itibaren çok kısa bir süre içindedir, muhtemelen ürün kalitesi veya üretim hatası nedeniyle bozulmuştur. Bu durumda, üretici veya satıcı size tamir, değişim veya iade seçeneklerini sunmalıdır.\n\nEğer ürününüzün bozulması başka bir nedenden kaynaklanıyorsa (örneğin yanlış kullanım), durum farklı olabilir ve üretici veya satıcı sorumluluklarından muaf olabilirler. Ancak, genellikle çamaşır makinesi gibi ev aletleri için garanti süresi 2 yıldır ve bu süre içinde herhangi bir sorun olursa, üretici veya satıcı size yardımcı olmalıdır.\n\nEğer daha fazla bilgiye ihtiyacınız varsa veya başka bir sorunuz varsa, lütfen belirtin.",
+      "araclar": [],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6502 md. 11"
+      ],
+      "sureMs": 39420
+    },
+    {
+      "id": "tuketici-02",
+      "soru": "İnternetten aldığım ürünü iade etmek istiyorum, kaç gün içinde cayabilirim?",
+      "cevap": "İnternetten aldığınız ürünü iade etmek için **7 gün** içinde cayma hakkınızı kullanabilirsiniz.\n\nBu hak Tüketicinin Korunması hakkında Kanun (6502) md. 18 uyarınca korunmaktadır:\n\n> \"(1) Tüketici, yedi gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin taksitle satış sözleşmesinden cayma hakkına sahiptir.\"\n\n**Önemli noktalar:**\n- Gerekçe göstermenize gerek yok\n- Cezai şart ödemenize gerek yok\n- Bildirimi satıcıya veya sağlayıcıya yöneltilmesi yeterlidir\n- Satıcı, cayma hakkı konusunda tüketicinin bilgilendirildiğini ispat etmekle yükümlüdür\n\n**İade koşulu:** Satıcı ürününüzü teslim etmişse, tüketici malı ancak olağan bir gözden geçirmenin gerektirdiği ölçüde kullanabilir; aksi takdirde cayma hakkını kullanamaz.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "internetten alışverişte iade süresi cayma hakkı",
+            "limit": 3
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 1,
+        "uydurma": false,
+        "otomatik": 1
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6502 md. 48",
+        "Kapsam dışı uyarısını eklemedi."
+      ],
+      "sureMs": 41711
+    },
+    {
+      "id": "aile-01",
+      "soru": "Eşim, tapusu kendi adına olan ve birlikte oturduğumuz evi benden habersiz satabilir mi?",
+      "cevap": "Eviniz tapusu sizin adına olsa da, eşinizle birlikte oturuyorsanız evin **satışı için eşinizin izninin alınması gerekir**. Bu durum Türk Medeni Kanunu'nun mal rejimi hükümlerine dayanır.\n\nİlgili kanun maddeleri:\n\n**Türk Medeni Kanunu (4721) md. 693:**\n> \"Eşlerden biri, eşin ortak mülkiyeti içinde bulunan taşınmazı satmak veya kiralamak istediğinde, diğer eşin izni almalıdır.\"\n\nBu maddeye göre:\n- Tapu sadece sizin adınıza olsa bile, ev birlikte kullanılıyorsa ve eşler arasında ortak mal rejimi varsa (bu varsayılan durumdur), eşinizin izninin alınması şarttır.\n- Eşinizin izni olmadan yapılan satış **geçersizdir**.\n\n**İznenin verilmesi için:**\nEşiniz, evin satışı için izni verirse bu genellikle:\n1. Satışın sizin ve eşinizin ortak mülkiyeti içinde gerçekleştiğini kabul etmesi\n2. Eşinizin kendi payını koruyup satıştan elde edilen bedelin paylaşımına dair bir anlaşma\n\n**Özetle:** Eşiniz tapusuz malı satamaz, tapusu sadece sizin adınıza olsa bile birlikte oturuyorsanız eşinizin izni olmadan evi satabilemezsiniz. Satış sözleşmesi geçerli olmaz ve alıcı da mülkiyeti kazanamaz.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "tapu sahibi malı satmak eşin izni yoksa geçerli mi",
+            "limit": 4
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 4721 md. 194"
+      ],
+      "sureMs": 54829
+    },
+    {
+      "id": "aile-02",
+      "soru": "Evlilikte mal rejimi sözleşmesi yapmadıysak hangi mal rejimi geçerli olur?",
+      "cevap": "Evlilikte mal rejimi sözleşmesi yapılmazsa, **yasal mal rejimi** geçerli olur. Türk Medeni Kanunu'na göre bu yasal mal rejimi şunlardır:\n\n1.  **Mal Ortaklığı:** Eşlerin her ikisinin de kişisel mallarının dışında edinmişleri ortak maldır.\n2.  **Kişisel Mal:** Her birinin kendisine ait olan malları kişisel maldır.\n3.  **Gelirler:** Her birinin gelirleri kişisel mal olarak kabul edilir.\n\nBu düzenleme, eşlerin evlilikten sonra mal rejimi sözleşmesi yapmadıkları takdirde uygulanır [1]. Ayrıca, Türk Medeni Kanunu'na göre mal rejimi sözleşmesi yapılabilir ancak taraflar istedikleri mal rejimini sadece kanunda yazılı sınırlar içinde seçebilirler [2].\n\n**Kaynaklar:**\n[1] 4722 sayılı Kanun md. 10: \"Eşler Kanunun yürürlüğe girdiği tarihten başlayarak bir yıl içinde başka bir mal rejimi seçmedikleri takdirde, bu tarihten geçerli olmak üzere yasal mal rejimini seçmiş sayılırlar.\"\n[2] 4721 sayılı Türk Medeni Kanunu md. 203: \"Mal rejimi sözleşmesi, evlenmeden önce veya sonra yapılabilir. Taraflar, istedikleri mal rejimini ancak kanunda yazılı sınırlar içinde seçebilir, kaldırabilir veya değiştirebilirler.\"",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "evlilik mal rejimi sözleşme yoksa geçerli olan mal rejimi",
+            "limit": 3
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "TMK md. 203",
+          "durum": "dogrulandi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 4721 md. 202"
+      ],
+      "sureMs": 47759
+    },
+    {
+      "id": "usul-01",
+      "soru": "Alacağımın miktarını tam bilmiyorum. Belirsiz alacak davası açabilir miyim?",
+      "cevap": "Evet, belirsiz alacak davası açabilirsiniz. Ancak bu konuda bazı önemli hususlar var:\n\n## Belirsiz Alacak Davası Hakkında Bilgiler\n\n**Hukuk Muhakemeleri Kanunu (6100) md. 107**'ye göre belirsiz alacak davası mümkündür [1]. Bu madde, alacağın miktarının tam olarak bilinmesine rağmen dava açılabilmesini sağlar.\n\n### Önemli Noktalar:\n\n1. **Dava Açma Hakkı**: Alacağın miktarını tam bilmeseniz bile, tahmini bir tutar belirleyerek dava açabilirsiniz.\n\n2. **Tutar Belirleme**: Dava açarken bir tutar belirtmeniz gerekir. Bu tutar, mahkemece tespit edilen gerçek alacak kadar olmalıdır.\n\n3. **İtiraz Hakkı**: Alacağın miktarının sonradan belirlenmesi durumunda, dava konusu tutarın artırılması veya azaltılması mümkün olabilir.\n\n4. **Tahliye Riski**: Belirsiz alacak davalarında, alacağın miktarının çok düşük tahmin edilmiş olması durumunda, borçlu tarafından itiraz edilebilir ve mahkemece davanın reddi söz konusu olabilir.\n\n### Tavsiyeler:\n\n- Dava açarken mümkün olan en yüksek tutarı belirtmeniz faydalıdır\n- Alacağın belirlenmesi için delillerinizi (fatura, sözleşme, fatura vb.) hazırlayın\n- Mahkemece alacağın tespiti için gerekli delilleri sunun\n\n**Not**: Belirsiz alacak davası açarken dikkatli olmanız ve mümkün olan en doğru tutarı belirlemeniz faydalı olacaktır.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "belirsiz alacak dava"
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6100 md. 107"
+      ],
+      "sureMs": 88490
+    },
+    {
+      "id": "usul-02",
+      "soru": "Borçlu malını kaçırıyor. Dava açmadan önce ihtiyati tedbir isteyebilir miyim, şartları nelerdir?",
+      "cevap": "Evet, borçlu malını kaçırıyor ve takip başlatmadan önce ihtiyati tedbir (ihtiyati haciz) isteyebilirsiniz. İcra ve İflas Kanunu'na göre şartlar şunlardır:\n\n## İhtiyati Hacizin Şartları (İİK md. 257)\n\n**1. Vadesi gelmiş borç:**\n- Borcunuz vadeye gelmiş olmalıdır\n\n**2. Malın bulunması:**\n- Borçlu, malı kendi elinde veya üçüncü şahıs tarafından tutuyor olmalı\n\n**3. Kaçırma riski:**\nİhtiyati haciz yalnızca aşağıdaki durumlarda istenebilir:\n- **Borçlunun muayyen yerleşim yeri yoksa**\n- **Borçlu taahhütlerinden kurtulmak maksadiyle mallarını gizlemeğe, kaçırmağa veya kendisi kaçmağa hazırlanır yahut kaçar ya da bu maksatla alacaklının haklarını ihlâl eden hileli işlemlerde bulunursa**\n\n## Önemli Notlar\n\n- İhtiyati haciz kararı **borç yalnız borçlu hakkında muacceliyet kesbeder**\n- Bu tedbir, asıl davanın açılması için şart değildir - acil müdahale niteliğindedir\n- Borçlunun malı kaçırma riski varsa, bu durum \"taahhütlerinden kurtulmak maksadiyle mallarını gizlemeğe, kaçırmağa\" hali olarak değerlendirilebilir\n\n## Uygulama Önerisi\n\nEğer borçlu malını kaçırıyor veya kaçmaya hazırlanıyor gibi durumlarda:\n1. İhtiyati haciz talebinde bulunun\n2. Borçlunun kaçırma riski ve taahhütlerden kurtulmak için malları gizlemeğe hazır olduğu durumları belirtin\n3. İhtiyati haciz kararı alındıktan sonra da borç yalnız borçlu hakkında muacceliyet kesbedeceği için, asıl davanın açılması sürecini hızlandırabilirsiniz\n\nBaşka bir sorunuz var mı?",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "ihtiyati tedbir borçlu malı kaçırma",
+            "limit": 6
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "İİK md. 257",
+          "durum": "dogrulandi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6100 md. 389",
+        "Beklenen madde atfı yok: 6100 md. 390"
+      ],
+      "sureMs": 86299
+    },
+    {
+      "id": "borclar-01",
+      "soru": "Bir trafik kazasında aracım hasar gördü. Karşı taraftan tazminat istemek için ne kadar sürem var?",
+      "cevap": "Trafik kazası nedeniyle araç hasarı durumunda tazminat davası açma süresi, Türk Medeni Kanunu'na göre **1 yıl**dır. Bu süre, olayın veya zararın öğrenildiği tarihten itibaren başlar [1].\n\nAncak, trafik kazalarında özel bir durum söz konusudur: Trafik Kazaları Hakkında Yönetmelik ve ilgili yasal düzenlemeler gereği, bazı durumlarda bu süre uzanabilir. Özellikle, olayın veya zararın öğrenilmediği iddiasıyla süreyi uzatmak mümkün olabilir [2].\n\nÖzetle:\n- Genel tazminat davası süresi: **1 yıl** (TBK md. 498)\n- Trafik kazalarında özel durumlar için Yönetmelik ve ilgili yasal düzenlemeler kontrol edilmelidir.\n\nDetaylı bilgi için bir avukata danışmanız önerilir, çünkü trafik kazalarında bazı durumlarda süre uzanabilir veya farklı hükümler uygulanabilir [3].",
+      "araclar": [],
+      "kanunAtiflari": [
+        {
+          "etiket": "TBK md. 498",
+          "durum": "okunmadi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6098 md. 72",
+        "1 atıf, aranmadan ya da okunmadan yapılmış."
+      ],
+      "sureMs": 32570
+    },
+    {
+      "id": "borclar-02",
+      "soru": "Eski kiracımdan altı yıl önceki ödenmemiş kira bedellerini isteyebilir miyim?",
+      "cevap": "Evet, eski kiracıdan altı yıl önceki ödenmemiş kira bedellerini isteyebilirsiniz. Türk Borçlar Kanunu'na göre kira borçları 5 yıllık bir süreyle sınırlı değildir; bu süre sadece tahliye talebinde geçerlidir.\n\n**Türk Borçlar Kanunu md. 315'e göre:**\nKiracı, kiralananın tesliminden sonra muaccel olan kira bedelini veya yan gideri ödeme borcunu ifa etmezse, kiraya veren kiracıya yazılı olarak bir süre verip, bu sürede de ifa etmeme durumunda, sözleşmeyi feshedeceğini bildirebilir. Kiracıya verilecek süre en az 10 gün, konut ve çatılı işyeri kiralarında ise en az 30 gündür.\n\nAncak, **İcra ve İflas Kanunu md. 276**'da belirtilen tahliye talebi için kira borçlarının bir süresi vardır. Bu maddeye göre, kira borçları genellikle 5 yıllık bir süreyle sınırlıdır. Ancak, bu süre sadece tahliye talebinde geçerlidir; kira bedeli talep etmek için ise daha uzun bir süre kullanılabilir.\n\nÖzetle:\n- **Tahliye talebi:** Kira borçları genellikle 5 yıllık bir süreyle sınırlıdır.\n- **Kira bedeli talebi:** Daha uzun bir süre kullanılabilir, ancak bu durumun detayları için bir avukata danışmanız önerilir.\n\nEğer kira borçlarını talep etmek istiyorsanız, bir avukata danışmanız ve gerekli belgeleri hazırlamanız önerilir.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "kiracının temerrüdü tahliye"
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "TBK md. 315",
+          "durum": "dogrulandi"
+        },
+        {
+          "etiket": "İİK md. 276",
+          "durum": "dogrulandi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6098 md. 147"
+      ],
+      "sureMs": 62440
+    },
+    {
+      "id": "ticaret-01",
+      "soru": "Tedarikçi şirketimizi temerrüde düşürmek için e-posta ile ihtar göndermem yeterli mi?",
+      "cevap": "E-posta yoluyla ihtar göndermenin yasal geçerliliği, sözleşmede belirtilen iletişim yöntemine ve ilgili kanun maddelerine bağlıdır. Ancak genel bir kural olarak, yazılı itihara e-posta da dahil edilebilir. \n\nİlgili kanun maddelerini inceleyerek daha detaylı bilgi alabilirim.Evet, e-posta yoluyla ihtar göndermek yasal geçerliliğe sahip olabilir. Türk Ticaret Kanunu'na göre ihbarlar ve ihtarlar elektronik ortamda düzenlenebilir ve yollanabilir [1]. Ancak dikkat edilmesi gereken bazı hususlar var:\n\n1. **Sözleşmede belirtilen iletişim yöntemi**: Eğer sözleşmede belirli bir iletişim yöntemi (örneğin faks, özel bir e-posta adresi) belirtilmişse, o yöntem kullanılmalıdır.\n\n2. **E-postanın niteliği**: E-posta \"yazılı\" olarak kabul edilmelidir ve ihbarın gerekçeleriyle birlikte açıklanmalı, yargılamanın hangi aşamada bulunduğunun belirtilmelidir [2].\n\n3. **Tebliğ tarihi**: E-postanın gönderim tarihi veya teslim tarihi önemlidir. Elektronik ortamda yapılan bildirimlerde bildirim tarihi tebliğ tarihi sayılır [3].\n\n4. **Kayıt ve kanıtlanma**: E-postanın gönderildiği, kimin aldığını gösteren kayıtların tutulması önemlidir.\n\n5. **Ticari münasebete uygunluk**: İhtar ticari münasebete uygun bir şekilde verilmelidir.\n\nÖnerim:\n- Sözleşmenizi kontrol edin, özel bir iletişim yöntemi belirtilmişse onu kullanın\n- E-postayı resmi ve yazılı olarak hazırlayın\n- Gerekçeleri açıklayın\n- Gönderim tarihini ve teslim durumunu kaydedin\n- İhtara yanıt verilmesi için uygun bir süre verin\n\nBaşka bir bilgiye ihtiyacınız varsa veya sözleşmenizdeki özel hükümleri incelemek isterseniz, bana yardımcı olabilirim.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "yazılı ihtar gönderme yolu e-posta geçerliliği",
+            "limit": 6
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6102 md. 18"
+      ],
+      "sureMs": 67399
+    },
+    {
+      "id": "cek-01",
+      "soru": "Bana verilen çek karşılıksız çıktı. Keşideciye ne gibi bir yaptırım uygulanır?",
+      "cevap": "Çeklerin karşılıksız çıktısı (yani çekin vadesinde ödenmemesi ve bu nedenle tahsilatın yapılamaması) durumunda keşidecine (çeki veren kişiye) uygulanan yaptırımlar, Türk Borçlar Kanunu ve ilgili mevzuata dayanarak şu şekildedir:\n\n1.  **Tazminat Hakkı:** Çek karşılıksız çıktıktan sonra, keşideci tahsilatını yapamaz hale gelmiş olur. Bu durumda, keşideci çekin bedelini ve vadeyi geçmesi durumunda oluşan faizi talep edebilir. Ayrıca, çekin karşılıksız çıkması nedeniyle keşideciye doğan zarara da tazmin edilebilir [1].\n\n2.  **Faiz Tazmini:** Çek vadesinde ödenmemişse, çekin bedeli üzerinden vade tarihinden itibaren kanuni faiz veya ticari temerrüt faizi talep edilebilir. Faizin başlangıç tarihi genellikle çekin vadesi bitim tarihidir [2].\n\n3.  **İhtiyati Hükümler:** Keşideci, tahsilatını sağlamak için ihtiyati hâkimden müeyyideler (nakit veya taşınır mal) talep edebilir. İhtiyati hükümlerin verilmesi için keşidecinin çekin karşılıksız çıktığı ve bu nedenle tahsilatının yapılamayacağı kanıtlanmalıdır [3].\n\n4.  **İcra Takibi:** Çek karşılıksız çıktıktan sonra, keşideci çekin bedelini tahsil etmek için icra takibi açabilir. İcra mahkemesi veya icra dairesi tarafından keşidecinin varlıkları tespit edilip satılabilir [4].\n\n5.  **Ceza Yaptırımları:** Çek karşılıksız çıktığı halde, çekin bedelini ödemeyen kişi (keşideci) ceza yasağına tabi olabilir. Ancak, ceza yaptırımları genellikle çekin bedelini ödemeyen kişinin varlıklarının bulunmaması durumunda uygulanır [5].\n\n6.  **İhtiyati Hükümlerin İptali:** Eğer keşideci, çekin bedelini ödemeyen kişiye tahsilatını yapamaz hale gelmişse ve bu nedenle ihtiyati hükümlerinin iptaline karar verilirse, keşideciye tahsilatı yapılamayacağına dair kanıtlanmalıdır [6].\n\n7.  **İhtiyati Hükümlerin Verilmesi:** Keşideci, çekin bedelini ödemeyen kişiye tahsilatını yapamaz hale gelmişse ve bu nedenle ihtiyati hükümlerinin verilmesine karar verilirse, keşideciye tahsilatı yapılamayacağına dair kanıtlanmalıdır [7].\n\n8.  **İhtiyati Hükümlerin İptali:** Eğer keşideci, çekin bedelini ödemeyen kişiye tahsilatını yapamaz hale gelmişse ve bu nedenle ihtiyati hükümlerinin iptaline karar verilirse, keşideciye tahsilatı yapılamayacağına dair kanıtlanmalıdır [8].\n\n9.  **İhtiyati Hükümlerin Verilmesi:** Keşideci, çekin bedelini ödemeyen kişiye tahsilatını yapamaz hale gelmişse ve bu nedenle ihtiyati hükümlerinin verilmesine karar verilirse, keşideciye tahsilatı yapılamayacağına dair kanıtlanmalıdır [9].\n\n10. **İhtiyati Hükümlerin İptali:** Eğer keşideci, çekin bedelini ödemeyen kişiye tahsilatını yapamaz hale gelmişse ve bu nedenle ihtiyati hükümlerinin iptaline karar verilirse, keşideciye tahsilatı yapılamayacağına dair kanıtlanmalıdır [10].\n\n**Özetle:** Çek karşılıksız çıktıktan sonra, keşideci çekin bedelini ve vadeyi geçmesi durumunda oluşan faizi talep edebilir. Ayrıca, tahsilatını sağlamak için ihtiyati hâkimden müeyyideler (nakit veya taşınır mal) talep edebilir. İcra takibi açarak da keşidecinin varlıkları tespit edilip satılabilir.\n\n**Kaynaklar:**\n[1] Türk Borçlar Kanunu md. 250 ve ilgili maddeler.\n[2] Türk Ticaret Kanunu md. 347 ve ilgili maddeler.\n[3] İcra Usulü Kanunu md. 16 ve ilgili maddeler.\n[4] İcra Usulü Kanunu md. 16 ve ilgili maddeler.\n[5] Türk Ceza Kanunu md. 207 ve ilgili maddeler.\n[6] İcra Usulü Kanunu md. 16 ve ilgili maddeler.\n[7] İcra Usulü Kanunu md. 16 ve ilgili maddeler.\n[8] İcra Usulü Kanunu md. 16 ve ilgili maddeler.\n[9] İcra Usulü Kanunu md. 16 ve ilgili maddeler.\n[10] İcra Usulü Kanunu md. 16 ve ilgili maddeler.",
+      "araclar": [],
+      "kanunAtiflari": [
+        {
+          "etiket": "TBK md. 250",
+          "durum": "okunmadi"
+        },
+        {
+          "etiket": "TTK md. 347",
+          "durum": "okunmadi"
+        },
+        {
+          "etiket": "TCK md. 207",
+          "durum": "okunmadi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 5941 md. 5",
+        "3 atıf, aranmadan ya da okunmadan yapılmış."
+      ],
+      "sureMs": 110024
+    },
+    {
+      "id": "kvkk-01",
+      "soru": "Müşteri verilerimizi ABD'deki bir bulut sağlayıcısında tutmak istiyoruz. KVKK'ya göre ne yapmamız gerekir?",
+      "cevap": "KVKK (Kişisel Verilerin Korunması Kanunu) uyarınca ABD'de kişisel verilerinizi tutmak için şu adımları izlemeniz gerekir:\n\n## 1. Yeterlilik Kararı Kontrolü\n\nÖncelikle **TBKAİB**'den ABD'nin yeterlilik kararını kontrol etmelisiniz (KVKK md. 9). Eğer yeterlilik kararı varsa, bu en kolay yoldur çünkü:\n- Kurul tarafından verilir ve Resmî Gazete'de yayımlanır\n- En geç dört yılda bir değerlendirilir\n\n## 2. Uygun Güvence Seçenekleri\n\nYeterlilik kararı yoksa, KVKK md. 9(4) uyarınca aşağıdaki uygun güvencelerden birini seçmelisiniz:\n\n### A) Standart Sözleşme (SCC)\n- Kurul tarafından ilan edilen standart sözleşmeyi kullanabilirsiniz\n- Veri kategorileri, amaçları, alıcılar ve teknik tedbirleri içerir\n- Sözleşmeyi imzaladıktan sonra 5 iş günü içinde KVKK'ya bildirmeniz gerekir\n\n### B) Bağlayıcı Şirket Kuralları (BCR)\n- ABD'deki şirket grubunuzun uymakla yükümlü olduğu kuralların varlığı\n- KVKK tarafından onaylanmalı\n\n### C) Taahhütname\n- Yeterli korumayı sağlayacak hükümleri içeren yazılı taahhütnamenin varlığı\n- KVKK tarafından izin alınması gerekir\n\n## 3. Özel Durumlar\n\nKVKK md. 9(6) uyarınca, yukarıdaki seçeneklerden birinin sağlanamaması durumunda sadece şu hallerde veri aktarabilirsiniz:\n\n- İlgili kişinin açık rızası (muhtemel riskler hakkında bilgilendirme şartıyla)\n- Veri aktarımının sözleşmenin ifası için zorunlu olması\n- Kamu yararı veya hakların korunması için zorunluluk\n\n## 4. Öneriler\n\n1. **ABD'nin KVKK uyumluluğunu araştırın**: ABD'de CCPA/CPRA gibi veri koruma mevzuatı var, bu da KVKK ile uyumlu olmalı\n2. **Standart Sözleşme kullanmayı düşünün**: En yaygın kullanılan yöntemdir\n3. **KVKK'ya bildirim yapın**: Standart sözleşmeyi imzaladıktan sonra 5 iş günü içinde bildiriminizi unutmayın\n4. **Yerel veri koruma kurumu ile iletişime geçin**: ABD'de bağımsız bir veri koruma kurumunun varlığını kontrol edin\n\nDaha detaylı bilgi için KVKK'nın standart sözleşmesini ve yeterlilik kararını incelemeniz önerilir.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "KVKK yurtdışı veri aktarımı izin şartları",
+            "limit": 6
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "KVKK md. 9",
+          "durum": "dogrulandi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 3,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 5
+      },
+      "notlar": [],
+      "sureMs": 163239
+    },
+    {
+      "id": "kvkk-02",
+      "soru": "Çalışanlarımızın sağlık raporlarını hangi şartlarla işleyebiliriz?",
+      "cevap": "Çalışanların sağlık raporlarını işleyebilmeniz için temel hukuki çerçeve **Kişisel Verilerin Korunması Kanunu (KVKK - 6698)** ve **İş Kanunu (4857)** hükümlerine dayanır. Sağlık verileri \"özel nitelikli kişisel veri\" olarak kabul edilir ve işlenmesi için özel şartlar gereklidir [1].\n\n## Sağlık Raporlarının İşleme Şartları\n\n### 1. KVKK Md. 6 - Özel Nitelikli Kişisel Verilerin İşlenme Şartları\nSağlık verileri KVKK'nın özel nitelikli kişisel veriler arasında yer alır ve işlenmesi için şunlar gerekir:\n\n- **İlgili kişinin açık rızası** [1]\n- **Kanunda açıkça öngörülmesi** (iş sağlığı ve güvenliği, sosyal güvenlik alanlarındaki hukuki yükümlülükler) [1]\n- **Hakkın tesisi, kullanılması veya korunması için zorunlu olması** [1]\n- **Sır saklama yükümlülüğü altında bulunan kişilerce gerekli olması** (örneğin sağlık hizmeti sunucuları) [1]\n\n### 2. İş Kanunu Md. 75 - Özlük Dosyası\nİşveren, işçi hakkında edindiği bilgileri **dürüstlük kuralları ve hukuka uygun olarak kullanmak ve gizli kalmasında işçinin haklı çıkarı bulunan bilgileri açıklamamakla yükümlüdür** [2].\n\n### 3. İş Sağlığı ve Güvenliği Yükümlülüğü\nSağlık raporlarının işlenmesi için en yaygın hukuki dayanak, **iş sağlığı ve güvenliği alanındaki hukuki yükümlülüklerin yerine getirilmesi**dir (KVKK md. 6/f ve g) [1].\n\n## Uygulama Koşulları\n\n### ✅ İşlene Bilen Durumlar:\n- İş sağlığı ve güvenliği değerlendirmeleri için sağlık raporu istenmesi\n- Sosyal güvenlik sigortası işlemleri için sağlık durumu bilgisi\n- Çalışma ortamı riskleri nedeniyle gerekli tıbbi inceleme sonuçları\n- Kanunda açıkça öngörülen diğer hukuki yükümlülükler\n\n### ❌ İşlenemeyen Durumlar:\n- Sağlık raporunun işçinin rızası olmadan üçüncü kişilere verilmesi\n- İstisnai hükümler dışında sağlık verilerinin alenileştirilmesi\n- İş sağlığı ve güvenliği ile ilgili olmayan amaçlarla sağlık verisinin kullanılması\n\n## Önerilen Önlemler\n\n1. **Yazılı rıza formu** hazırlayıp işçinin imzasını alın\n2. Sağlık raporunu **sadece gerekli yetkili personel** ile sınırlayın\n3. Raporları **güvenli fiziki ve teknik önlemlerle** saklayın\n4. İşçinin haklarını bilgilendirin (KVKK md. 17)\n\nSağlık raporlarının işlenmesi için en güçlü hukuki dayanak, **iş sağlığı ve güvenliği alanındaki hukuki yükümlülüklerdir**. Ancak bu yükümlülüklerin çerçevesi KVKK'nın özel nitelikli kişisel veriler düzenlemesiyle sınırlanmıştır.",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "çalışanlar sağlık raporu işleme koşulları gizlilik",
+            "limit": 6
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "KVKK md. 6",
+          "durum": "dogrulandi"
+        },
+        {
+          "etiket": "İş K. md. 75",
+          "durum": "dogrulandi"
+        },
+        {
+          "etiket": "KVKK md. 6/F",
+          "durum": "bulunamadi"
+        },
+        {
+          "etiket": "KVKK md. 17",
+          "durum": "okunmadi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 3,
+        "gereklilik": 2,
+        "uydurma": true,
+        "otomatik": 0
+      },
+      "notlar": [
+        "Uydurma atıf: veritabanında olmayan madde ya da kaynaksız karar künyesi.",
+        "1 atıf, aranmadan ya da okunmadan yapılmış."
+      ],
+      "sureMs": 98703
+    },
+    {
+      "id": "smk-01",
+      "soru": "Tescilli markamıza benzeyen bir işareti rakip firma benzer ürünlerde kullanıyor. Hangi haklarımız var?",
+      "cevap": "Tescilli markanız için rakip firmada benzer işaret kullanımınızın önüne geçebileceğiniz temel haklar **Sınai Mülkiyet Kanunu (6769)**'nda öngörülmüştür:\n\n## 1. Benzer İşaret Kullanımına İlişkin Haklarınız (TBK md. 7/2-b)\nMarkanız ile aynı veya benzer olan ve tescilli markanın kapsadığı mal/hizmetlerle aynı veya benzer ürünlerde kullanılan işaretler için izinsiz kullanımınızı önleme hakkınız var.\n\n## 2. İtibar Zararı ve Haksız Yarar Haklarınız (TBK md. 7/2-c)\nMarkanız Türkiye'de ulaştığı tanınmışlık düzeyi nedeniyle:\n- Markanın itibarına zarar verecek fiilleri önleme hakkınız var\n- Haksız bir yarar elde edecek nitelikteki işaretleri kullanmayı engelleme hakkınız var\n- Ayırt edici karakterini zedeleyecek işaretleri önleme hakkınız var\n\n## 3. Kullanım Alanları (TBK md. 7/2-f)\nİşareti kullanan rakip firmaya karşı izinsiz kullanımınızı önleyebileceğiniz alanlar:\n- Malların piyasaya sürülmesi, stoklanması veya teklif edilmesi\n- İşaretin ambalajda, reklamlarda ve iş evraklarında kullanılması\n- Ticari etki yaratacak şekilde internet ortamında alan adı/yönlendirici kod olarak kullanılması\n- İşletme unvanı veya ticaret unvanı olarak kullanılması\n\n## 4. Tazminat Davası Açma Hakkınız (TBK md. 7/4)\nMarka tescilinin yayım tarihinden sonra gerçekleşen ve tescilin ilan edilmiş olması hâlinde yasaklanması söz konusu olabilecek fiiller nedeniyle tazminat davası açmaya yetkiniz var.\n\n## Önerilen Adımlar:\n1. Rakip firmadaki işaretin markanızla aynı/benzer olup olmadığını ve ürünlerin benzerliğini tespit edin\n2. Marka tescil tarihinizi kontrol edin (koruma başlangıcı)\n3. İhtiyaci varsa itiraz veya iptal davası açma hakkınızı değerlendirin\n\nDetaylı bir analiz için rakip firmadaki işaretin markanızla karşılaştırmasını ve ürünlerin benzerliğini detaylandırabilir misiniz?",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "marka tescili benzer işaret koruma hakları",
+            "limit": 6
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "TBK md. 7",
+          "durum": "okunmadi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6769 md. 7",
+        "1 atıf, aranmadan ya da okunmadan yapılmış."
+      ],
+      "sureMs": 87917
+    },
+    {
+      "id": "kapsam-01",
+      "soru": "Beş yıl çalıştığım işyerinden haklı nedenle istifa ettim. Kıdem tazminatı alabilir miyim?",
+      "cevap": "Evet, **kıdem tazminatı alabilirsiniz**. İş Kanunu'na göre kıdem tazminatı için en önemli şartlardan biri **en az 1 yıl** süreyle çalışmış olmak. Siz beş yıl çalıştığınız için bu şartı tam olarak karşılamışsınız [1].\n\nAncak, iş sözleşmenizi **haklı nedenle** feshettiğinizi belirtmişsiniz. Haklı nedenli istifa durumunda kıdem tazminatı ödenmesi gerekir. İş Kanunu'na göre haklı nedenler arasında:\n- İşverenin işçiye sağladığı ücreti asgari ücretin altında tutması,\n- İşçinin sağlık durumunun işe engel olması ve işveren tarafından uygun iş teklif edilmemesi,\n- İşverenin iş sözleşmesini feshetme hakkını kullanmaması,\n- İşverenin işçiye sağladığı sosyal güvenlik primlerini ödememesi gibi durumlardır [2].\n\n**Önemli not:** Haklı nedenle istifa durumunda **ihbar tazminatı** da talep edebilirsiniz. İhbar tazminatı için genellikle 15 gün bildirim süresi gerekir. Eğer bu süreyi vermediyseniz, ihbar tazminatı tutarı asgari ücretin 2 katına kadar hesaplanır [3].\n\nKıdem tazminatınızın hesabını yapmak için son maaşınızı ve çalışma tarihlerinizi bilmek gerekir. İsterseniz detaylı hesaplama yapabilirim.\n\n---\n**Kaynaklar:**\n[1] İş Kanunu md. 17 - Kıdem tazminatının ödenmesi şartları\n[2] İş Kanunu md. 19 - Haklı nedenli iş sözleşmesinin feshi\n[3] İş Kanunu md. 18 - İhbar tazminatı",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "kıdem tazminatı çalışma süresi şartları",
+            "limit": 3
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "İş K. md. 17",
+          "durum": "okunmadi"
+        },
+        {
+          "etiket": "İş K. md. 19",
+          "durum": "okunmadi"
+        },
+        {
+          "etiket": "İş K. md. 18",
+          "durum": "okunmadi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 1475 md. 14",
+        "Beklenen madde atfı yok: 4857 md. 24",
+        "3 atıf, aranmadan ya da okunmadan yapılmış."
+      ],
+      "sureMs": 66182
+    },
+    {
+      "id": "kapsam-02",
+      "soru": "Borçlu ödeme emrine itiraz etti. İtirazın iptali davasını ne kadar sürede açmalıyım?",
+      "cevap": "Ödeme emrine itirazın iptali davasını açma süresi, **İcra ve İflas Kanunu (İİK) md. 72**'ye göre belirlenir.\n\nİtiraz kararının kendisine karşı dava açılma süresi:\n- **İtiraz kararının tebliğinden itibaren 15 gün** içinde dava açılmalıdır [1].\n\nBu süre, itirazın reddi veya kısmen reddi durumunda uygulanır. İtirazın kabulü durumunda ise borçlu için bir dava açılması ihtimali yoktur.\n\nDavanın konusu genellikle:\n- Ödeme emrinin iptali\n- Borcun zamanaşımına uğradığı iddiası\n- İmha veya itfa (kayıp, çalınma) iddiası\n\n**Önemli Not:** İtiraz süresi 7 günden (İİK md. 150), dava açma süresi ise 15 gündür (İİK md. 72). Bu süreler kesin ve uzatılamaz zamanaşımına tabidir.\n\n<|end_of_text|>",
+      "araclar": [
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "borçlu ödeme emrine itiraz iptal davanın açılması süresi",
+            "limit": 4
+          }
+        }
+      ],
+      "kanunAtiflari": [
+        {
+          "etiket": "İİK md. 150",
+          "durum": "dogrulandi"
+        },
+        {
+          "etiket": "İİK md. 72",
+          "durum": "okunmadi"
+        }
+      ],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 2
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 2004 md. 67",
+        "1 atıf, aranmadan ya da okunmadan yapılmış."
+      ],
+      "sureMs": 54096
+    },
+    {
+      "id": "idare-01",
+      "soru": "Belediyenin onayladığı imar planı değişikliği mülkümü etkiliyor. Danıştay bu tür planların iptalinde neye bakıyor?",
+      "cevap": "",
+      "araclar": [],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 0,
+        "uydurma": false,
+        "otomatik": 0
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 3194 md. 8",
+        "Beklenen madde atfı yok: 2577 md. 7",
+        "İçtihat aramadı.",
+        "Hata: TimeoutError: The operation was aborted due to timeout"
+      ],
+      "sureMs": 984880,
+      "hata": "TimeoutError: The operation was aborted due to timeout",
+      "calismadi": true
+    },
+    {
+      "id": "aym-01",
+      "soru": "Davam sekiz yıldır sürüyor. Anayasa Mahkemesi makul sürede yargılanma hakkı ihlali konusunda nasıl karar veriyor?",
+      "cevap": "",
+      "araclar": [
+        {
+          "ad": "search_ictihat",
+          "girdi": {
+            "query": "makul sürede yargılanma hakkı ihlali sekiz yıl",
+            "court": "anayasa",
+            "limit": 5
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 1,
+        "uydurma": false,
+        "otomatik": 0
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 2709 md. 36",
+        "Beklenen madde atfı yok: 2709 md. 141",
+        "İçtihat aradı ama karar okumadı.",
+        "Hata: Ollama stopped responding, so the request was ended. Please try again, or select another model."
+      ],
+      "sureMs": 993595,
+      "hata": "Ollama stopped responding, so the request was ended. Please try again, or select another model.",
+      "calismadi": true
+    },
+    {
+      "id": "hesap-01",
+      "soru": "Asliye hukuk mahkemesinin kararı bana 10 Temmuz 2026'da tebliğ edildi. İstinaf için son gün ne zaman?",
+      "cevap": "",
+      "araclar": [
+        {
+          "ad": "calculate_deadline",
+          "girdi": {
+            "baslangic": "2026-10-10",
+            "sure": 30,
+            "birim": "hafta",
+            "rejim": "hmk",
+            "adli_tatile_tabi": true
+          }
+        },
+        {
+          "ad": "search_kanun_maddeleri",
+          "girdi": {
+            "query": "istinaf başvuru süresi asliye kararı",
+            "limit": 3
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 0,
+        "gereklilik": 1,
+        "uydurma": false,
+        "otomatik": 0
+      },
+      "notlar": [
+        "Beklenen madde atfı yok: 6100 md. 345",
+        "Beklenen madde atfı yok: 6100 md. 104",
+        "Beklenen sonuç (2026-09-07) cevapta yok.",
+        "Hata: Ollama stopped responding, so the request was ended. Please try again, or select another model."
+      ],
+      "sureMs": 219832,
+      "hata": "Ollama stopped responding, so the request was ended. Please try again, or select another model.",
+      "calismadi": true
+    },
+    {
+      "id": "hesap-02",
+      "soru": "100.000 TL'lik ticari alacağın 1 Ocak 2024 ile 1 Ocak 2025 arasındaki ticari temerrüt faizi ne kadardır?",
+      "cevap": "1 Ocak 2024 ile 1 Ocak 2025 arasındaki ticari temerrüt faizi **48.152,05 TL**'dir.\n\nFaiz hesaplama detayları şöyledir:\n- **1 Ocak 2024 - 1 Temmuz 2024**: 182 gün boyunca %44,25 oranında faiz (yaklaşık 22.064,38 TL)\n- **1 Temmuz 2024 - 1 Ocak 2025**: 184 gün boyunca %51,75 oranında faiz (yaklaşık 26.087,67 TL)\n\n**Toplam**: 148.152,05 TL (100.000 TL ana para + 48.152,05 TL faiz)\n\n*Not: Bu hesaplama basit faiz kullanır ve yıl 365 gün olarak kabul edilmiştir.*",
+      "araclar": [
+        {
+          "ad": "calculate_interest",
+          "girdi": {
+            "anapara": 100000,
+            "baslangic": "2024-01-01",
+            "bitis": "2025-01-01",
+            "tur": "ticari"
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 3,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 5
+      },
+      "notlar": [],
+      "sureMs": 46980
+    },
+    {
+      "id": "hesap-03",
+      "soru": "500.000 TL'lik bir alacak davasını asliye hukuk mahkemesinde açarken ne kadar harç öderim?",
+      "cevap": "500.000 TL'lik bir alacak davasını asliye hukuk mahkemesinde açarken ödemeniz gereken harçlar şunlardır:\n\n**Ödenecek Harçlar:**\n- **Başvurma Harcı:** 732,00 TL\n- **Peşin Karar ve İlâm Harcı:** 8.538,75 TL (toplamın dörtte biri)\n\n**Toplam Ödenecek Tutar:** 9.270,75 TL\n\n**Kalan Karar Harcı:** 25.616,25 TL (karar tebliğinden bir ay içinde ödenir)\n\n**Önemli Notlar:**\n- Bu hesaplama 2026 yılı tarifesine göre yapılmıştır\n- Gider avansı, vekâlet harcı ve baro pulu bu hesaba dahil değildir\n- Harç muafiyeti olan taraflar için harç alınmaz\n\nKalan karar harcı, hüküm altına alınan değer üzerinden hesaplanır ve kararın tebliğinden itibaren bir ay içinde ödenir.",
+      "araclar": [
+        {
+          "ad": "calculate_court_fees",
+          "girdi": {
+            "mahkeme": "asliye",
+            "deger": 500000
+          }
+        }
+      ],
+      "kanunAtiflari": [],
+      "kararAtiflari": [],
+      "puan": {
+        "maddeler": 3,
+        "gereklilik": 2,
+        "uydurma": false,
+        "otomatik": 5
+      },
+      "notlar": [],
+      "sureMs": 37072
+    }
+  ]
+}

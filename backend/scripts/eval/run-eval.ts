@@ -33,8 +33,11 @@ import { buildSystemPrompt } from "../../src/modules/chat/engine/prompts";
 import {
   KANUN_TOOLS,
   KANUN_TOOL_NAMES,
+  createKanunTurnGuard,
+  kanunGuardBlock,
   runKanunSearch,
 } from "../../src/modules/chat/engine/tools/kanunTools";
+import { usesDesktopStarterChatPreset } from "../../src/lib/llm/desktopStarter";
 import {
   ICTIHAT_TOOLS,
   ICTIHAT_TOOL_NAMES,
@@ -134,6 +137,10 @@ async function soruCalistir(
   const baslangic = Date.now();
   const araclar: AracKaydi[] = [];
   const getirilenMaddeler = new Set<string>();
+  // Uygulamadaki gibi: tekrarlanan arama yapılmaz; küçük yerel model bir
+  // kez engellenince araçlar geri çekilir.
+  let kanunGuard = createKanunTurnGuard();
+  const araclariCek = usesDesktopStarterChatPreset(model);
   const ictihatOlaylari: (IctihatSearchEvent | IctihatDecisionEvent)[] = [];
 
   const runTools = async (
@@ -145,7 +152,14 @@ async function soruCalistir(
       araclar.push(kayit);
       let content: string;
       try {
-        if (call.name === KANUN_TOOL_NAMES.search) {
+        const engel =
+          call.name === KANUN_TOOL_NAMES.search
+            ? kanunGuardBlock(kanunGuard, call.input)
+            : null;
+        if (engel) {
+          kayit.hata = "koruma: arama yapılmadı";
+          content = engel;
+        } else if (call.name === KANUN_TOOL_NAMES.search) {
           const r = await runKanunSearch(db, call.input);
           for (const hit of r.event.results)
             getirilenMaddeler.add(`${hit.kanun_no}|${hit.madde_no}`);
@@ -179,7 +193,9 @@ async function soruCalistir(
   const bugun = new Date().toISOString().slice(0, 10);
   let cevap = "";
   let hata: string | undefined;
-  for (let deneme = 0; deneme < 4; deneme++) {
+  // Yerel modelde kota yok: zaman aşımı yeniden denemekle düzelmez.
+  const denemeSayisi = model.startsWith("ollama/") ? 1 : 4;
+  for (let deneme = 0; deneme < denemeSayisi; deneme++) {
     if (deneme > 0) {
       const bekle = 60 * 2 ** (deneme - 1);
       process.stdout.write(`(kota/yoğunluk, ${bekle} sn bekleniyor) `);
@@ -189,13 +205,15 @@ async function soruCalistir(
       ictihatOlaylari.length = 0;
     }
     hata = undefined;
+    kanunGuard = createKanunTurnGuard();
     try {
       const result = await streamChatWithTools({
         model,
-        systemPrompt: `${buildSystemPrompt(false)}\n\nToday's date is ${bugun}.`,
+        systemPrompt: `${buildSystemPrompt(false, model)}\n\nToday's date is ${bugun}.`,
         messages: [{ role: "user", content: q.soru }],
         tools: [...KANUN_TOOLS, ...ICTIHAT_TOOLS, ...HESAP_TOOLS] as never,
         maxIterations: 10,
+        withdrawTools: araclariCek ? () => kanunGuard.refused : undefined,
         // Yanıt vermeyi bırakan bir sağlayıcı soruyu saatlerce bekletmesin.
         abortSignal: AbortSignal.timeout(DENEME_SURESI_MS),
         runTools,
@@ -382,6 +400,16 @@ async function main() {
     }
   }
 
+  const kaydet = (sonuclar: Sonuc[]) =>
+    fs.writeFileSync(
+      path.join(dir, `${ad}.json`),
+      JSON.stringify(
+        { model, tarih: new Date().toISOString(), sonuclar },
+        null,
+        2,
+      ),
+    );
+
   const db = createServerSupabase();
   const sonuclar: Sonuc[] = [];
   let ilk = true;
@@ -416,19 +444,14 @@ async function main() {
     sonuclar.push(s);
     art_arda = s.calismadi && /rate limit|quota/i.test(s.hata ?? "") ? art_arda + 1 : 0;
     if (art_arda >= 2) console.log("İki soru üst üste kota hatası verdi; kalan sorular sorulmadan bırakılıyor (--devam ile sonra tamamlanır).");
+    // Her sorudan sonra kaydet: yarıda kalan bir koşu --devam ile sürer.
+    kaydet(sonuclar);
     console.log(
       `${s.calismadi ? "çalışmadı" : `${s.puan.otomatik}/5`} (${Math.round(s.sureMs / 1000)} sn)${s.notlar.length ? " — " + s.notlar.join(" ") : ""}`,
     );
   }
 
-  fs.writeFileSync(
-    path.join(dir, `${ad}.json`),
-    JSON.stringify(
-      { model, tarih: new Date().toISOString(), sonuclar },
-      null,
-      2,
-    ),
-  );
+  kaydet(sonuclar);
   fs.writeFileSync(path.join(dir, `${ad}.md`), rapor(model, sonuclar, sorular));
   const tamam = sonuclar.filter((s) => !s.calismadi);
   const toplam = tamam.reduce((t, s) => t + s.puan.otomatik, 0);

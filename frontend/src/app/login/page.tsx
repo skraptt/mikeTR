@@ -30,6 +30,7 @@ import {
     authMessages,
 } from "@/app/lib/authMessages";
 import { t } from "@/shared/i18n";
+import type { DesktopGuestCredentials as GuestCredentials } from "@/app/lib/desktopLocalModel";
 
 /**
  * The shared auth table (`@/app/lib/authMessages`) with this screen's
@@ -67,15 +68,6 @@ function describeLoginError(error: unknown): UserFacingError {
 // bridge doesn't exist, and against a hosted server it returns null — so
 // gating the guest button on the answer keeps this page byte-identical in
 // behavior everywhere else.
-type GuestCredentials = { email: string; password: string };
-declare global {
-    interface Window {
-        mikeDesktop?: {
-            guestCredentials?: () => Promise<GuestCredentials | null>;
-        };
-    }
-}
-
 export default function LoginPage() {
     const router = useRouter();
     const {

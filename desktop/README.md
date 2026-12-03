@@ -1,20 +1,17 @@
 # Mike for Mac
 
-## Current local entry experience
+The complete Mac app runs Mike's frontend, backend, authentication, database,
+filesystem storage and workflow catalog on the user's Mac. It targets Apple
+Silicon and macOS 14 or later. End users do not install Docker, Node, Homebrew,
+Postgres or Ollama.
 
-The self-contained build includes the web app, backend, database, authentication,
-filesystem storage and a validated workflow catalog. Choose **Start on this Mac**,
-then **Continue on this Mac** to open a persistent local workspace without creating
-a cloud account or filling out a practice questionnaire. Optional profile details
-remain in Settings. Cloud and firm-server connections remain available.
+## First use
 
-This build targets Apple Silicon. All local services bind to loopback; their
-environment excludes shell provider credentials and reporting configuration.
-Cookie-session requests go through the bundled frontend's same-origin API proxy.
-Workflow assets ship with the application, so the initial workspace requires no
-runtime catalog download. Model inference is a separate capability: the base PR
-can connect to Ollama, and the child model-onboarding branch manages the optional
-runtime/model download experience.
+1. Open Mike and choose **Start on this Mac**.
+2. Choose **Download local AI** or **Continue without local AI**. The base app
+   includes the inference runtime; model weights are a separate, explicit download.
+3. Open the workspace and choose **Continue on this Mac**. This creates a
+   persistent local account without a cloud signup or practice questionnaire.
 
 Run `npm test --prefix desktop` for the environment/catalog/gateway checks and
 the schema-upgrade test, and `npm run e2e:local --prefix desktop` for the
@@ -23,147 +20,90 @@ below). The local guest uses the same authenticated API as other accounts; its
 random credentials remain in this installation. Removing app data removes the
 workspace.
 
-`dist:local` produces an unsigned developer build. A public drag-to-Applications
-download must use `dist:local:signed` with an Apple Developer certificate and
-notarization credentials; an unsigned build is not a finished consumer release.
-LibreOffice-dependent document conversions still require LibreOffice; chat,
-PDF/text reading and basic workspace operations do not require it.
+The initial model is selected only when the profile has no saved model choice.
+External legal research starts off for that selection, and failed local inference
+has no cloud fallback. **Mike → Local AI…** reopens download controls, synthetic
+measurements and the guide to a firm-owned deployment. Cloud and firm-server
+connections remain available through **Change Server…**.
 
-A native macOS shell around the Mike web app — the same pattern as the Word
-add-in: clients don't re-implement the product, they give the web app a
-first-class home. The shell contributes the parts a browser tab can't:
+Read [Optional local AI](docs/local-models.md) for model sizes, hardware presets,
+licenses, privacy boundaries, measurement limits and the commercial path. This
+branch does not automatically train on conversations or implement training jobs.
 
-- a real menu bar mirroring the sidebar (shortcuts below)
-- inset traffic-light title bar, window-state persistence, single instance
-- right-click context menu (copy/paste, spellcheck suggestions, link actions)
-- external links open in the default browser; OAuth popups and document
-  downloads are handled in-app (see below)
-- a connection screen when the server is unreachable (⌘⇧, to change servers),
-  instead of a Chromium error page
+The workspace and downloaded models persist under
+`~/Library/Application Support/Mike/local/`; deleting that directory deletes local
+work. LibreOffice-dependent document conversions still need LibreOffice; the app
+can otherwise use chat, PDF/text reading and basic workspace functions.
 
-The shell's bundled pages can change the connection and start the local stack.
-Those operations are denied to the hosted web app and child frames. The local
-frontend's main frame has one additional read-only bridge: it can obtain this
-installation's generated guest credentials for **Continue on this Mac**. A
-normal browser or a remote deployment receives no local guest credentials.
+## Development and packaging
 
-The self-contained build first offers **Start on this Mac** or **Use Mike Cloud**,
-with a link to a firm server. The shell-only build (`npm run dist`) defaults to
-the hosted service at `https://app.mikeoss.com` and requires sign-in there.
-Self-hosters can change the connection through ⌘⇧, or the overrides below.
-Local mode supervises the bundled Mike stack on loopback, without Docker or a
-separately installed server; it creates an authenticated account only inside
-the installation's own database.
+Build prerequisites are Node.js 22+, Go (to build the pinned auth service), and
+Apple command-line development tools. They are developer dependencies, not end-user
+requirements. From the repository root:
 
-## Shortcuts
-
-| Shortcut | Action                          |
-| -------- | ------------------------------- |
-| ⌘N       | New Chat (`/assistant`)         |
-| ⌘1       | Assistant                       |
-| ⌘2       | Projects                        |
-| ⌘3       | Library                         |
-| ⌘4       | Tabular Review                  |
-| ⌘5       | Workflows                       |
-| ⌘6       | History                         |
-| ⌘,       | Settings (product settings page)|
-| ⌘⇧,      | Change Server… (connect screen) |
-| ⌘⇧H      | Home                            |
-
-⌘1–⌘5 follow the sidebar's own order; ⌘, goes to the product's settings page
-per mac convention, so the shell's server picker lives on ⌘⇧,.
-
-## Popups, OAuth, downloads
-
-Three kinds of "leave the current page" exist, and the shell treats them
-differently on purpose:
-
-- **Script-driven popups** (`window.open("about:blank", …)`) become real
-  child windows — this is how the MCP connector OAuth flow works: the app
-  opens a blank popup, steers it through third-party consent pages, and the
-  API-origin callback reports back via `window.opener.postMessage`. The whole
-  chain stays inside the popup (bouncing any hop to the system browser would
-  sever `window.opener` and strand the flow). Child windows are fenced: they
-  never get the shell preload, http(s)-only navigation, and their own popups
-  obey the same policy.
-- **External links** (`target="_blank"` to a foreign origin) open in the
-  default browser, as before.
-- **Same-window navigations to a foreign origin** are probed with a 1-byte
-  ranged GET: if the response says attachment/binary (the app's presigned
-  document URLs), it downloads in-app to `~/Downloads` (no save dialog,
-  Finder-style ` (2)` collision naming, dock bounce on completion);
-  otherwise it opens in the default browser.
-
-## Run (dev)
-
-Without fetched local-stack resources or a saved choice, the development shell
-loads the hosted service. To develop against a separate local frontend, start
-the stack per the repo README and retarget the shell (⌘⇧, or `--server-url=`):
-
-```bash
-cd desktop
-npm install
-npm start -- --server-url=http://localhost:3000
+```sh
+npm ci --prefix backend
+npm ci --prefix frontend
+npm ci --prefix desktop
+npm run local:fetch --prefix desktop
+npm run local:build --prefix desktop
+npm run local:stage --prefix desktop
+npm run dist --prefix desktop
+open desktop/dist/mac-arm64/Mike.app
 ```
 
-### Overrides (automation / e2e)
+`local:fetch` obtains the pinned service binaries and integrity-checked Ollama
+runtime. `local:build` validates and bundles the workflow catalog, builds the
+backend, and builds the standalone frontend with bounded-memory webpack.
+`local:stage` copies production dependencies and build output into `local-stack/`.
+It also includes Mike's license, source commit/archive links and pinned upstream
+service notices. Ollama's notices remain beside its native runtime.
+No build step downloads model weights. `dist` / `dist:local` produce a complete
+**unsigned development app**, not a public consumer release.
 
-An explicit `--server-url=<url>` CLI flag, or then `MIKE_SERVER_URL`, overrides
-local mode and saved settings. Otherwise `--local` or a saved local choice uses
-the bundled frontend; remote mode uses the saved server URL or
-`https://app.mikeoss.com`. A fresh self-contained installation shows the welcome
-chooser. Settings live in `~/Library/Application Support/Mike/settings.json`;
-tests use an isolated `MIKE_USER_DATA_DIR`.
+For development without repackaging:
 
-| Variable                    | Effect                                          |
-| --------------------------- | ----------------------------------------------- |
-| `MIKE_SERVER_URL`           | server URL (overridden only by `--server-url=`) |
-| `MIKE_DOWNLOAD_DIR`         | download folder instead of `~/Downloads`        |
-| `MIKE_E2E_CAPTURE_EXTERNAL` | file path; would-be "open in browser" URLs are appended here instead of opening tabs |
-| `MIKE_E2E_DOWNLOAD_LOG`     | file path; each finished download appends a JSONL line (`state`, `savePath`, `url`) — needed because an attached CDP automation client diverts downloads away from `setSavePath` |
-
-## Package & test locally (no Apple account needed)
-
-```bash
-npm run dist   # → dist/mac-arm64/Mike.app (unsigned)
-open dist/mac-arm64/Mike.app   # loads https://app.mikeoss.com
+```sh
+npm run start:local --prefix desktop
+MIKE_E2E_DEV=1 npm run e2e:local --prefix desktop
 ```
 
-**A locally-built app runs without any Gatekeeper prompt** — the "damaged / can't
-be opened" block only applies to apps *downloaded* from the internet (they get a
-`com.apple.quarantine` attribute; a file you built yourself does not). So this
-is the path to test the app end-to-end today, before anyone signs anything.
+The remote-only shell remains available with `dist:shell` and
+`dist:shell:signed`. `npm start --prefix desktop -- --server-url=http://localhost:3000`
+connects the development shell to an existing server.
 
-To point it at a stack other than the hosted default (e.g. a local
-docker-compose stack), use the connect screen (⌘⇧,) or launch with an
-override:
+## Verification
 
-```bash
-open dist/mac-arm64/Mike.app --args --server-url=http://localhost:3100
-# or, without packaging:
-npm start -- --server-url=http://localhost:3100
+```sh
+npm test --prefix desktop
+npm run e2e:models --prefix desktop
+npm run e2e:local --prefix desktop
+npm run e2e:model-smoke --prefix desktop
+node desktop/e2e/mike-model.e2e.mjs
 ```
 
-## Self-contained local mode
+- Portable tests cover environment isolation, catalog installation, gateway access,
+  runtime integrity, download/cancel/retry and model lifecycle.
+- `e2e:models` drives real Electron main/preload/pages with a fake model backend.
+  It checks explicit download, recovery, measurements, export, IPC isolation,
+  Dock reopening and quitting during restoration. No weights are needed.
+- `e2e:local` exercises the packaged welcome and optional-model choice, continues
+  without a download, then starts a disposable local stack for account creation,
+  project creation, PDF upload/download, and first/returning local guest access.
+- `e2e:model-smoke` is an opt-in real download/inference test. It retains its
+  isolated model cache for reuse. Run only one real model suite at a time.
+- `mike-model.e2e.mjs` drives the packaged app, guest login, selected local model,
+  two independent synthetic extraction attempts and a real workflow tool
+  roundtrip. It saves synthetic SSE evidence and records quality failures
+  separately from transport success.
 
-`src/local/supervisor.js` is docker-compose.yml reimplemented as a process
-tree: Postgres 17 → GoTrue (its own auth migrations) → product schema,
-migration ledger and bundled workflows → PostgREST → a server-only Node gateway
-proxy → the backend → the Next standalone frontend. All services bind to
-loopback on fixed ports (42810–42815). The supervisor supplies service URLs at
-runtime; browser requests use the frontend's same-origin `/api` gateway.
-The product uses the same web application and backend as the compose stack,
-with filesystem storage and explicit local runtime configuration.
+Artifacts and disposable data are ignored under `desktop/e2e/artifacts/`. The Mac
+CI workflow runs portable tests and native onboarding. Real inference and signed
+release acceptance are explicit hardware/release checks, not simulated CI claims.
+See [validation results](docs/local-model-validation.md) for the measured results
+and limitations on the test Mac.
 
-Per-install secrets (JWT secret, anon/service keys, DB password, signing
-secrets and local guest credentials) are minted on first run into
-`userData/local/secrets.json`; no installation secrets ship in the build. The
-Supabase gateway accepts only this installation's anon or service-role API key
-and rejects browser requests. Keys remain in the server processes; no placeholder
-key or Supabase token is baked into frontend JavaScript. Documents are plain files
-under `userData/local/storage` (backend `STORAGE_DRIVER=fs`); downloads use
-expiring HMAC blob-token URLs instead of S3 presigning. Postgres data lives
-in `userData/local/pgdata`; each service logs to `userData/local/logs/`.
+## Local services and privacy
 
 ```bash
 npm run local:fetch    # once: postgres + postgrest binaries, gotrue built from source (needs go),
@@ -172,16 +112,71 @@ npm run local:build    # backend tsc + offline workflow bundle + frontend standa
 npm run start:local    # dev-mode launch straight into local mode
 MIKE_E2E_DEV=1 npm run e2e:local   # fresh-userData first-run e2e, dev mode
 
-npm run local:stage    # stage built app into local-stack/app for packaging
-npm run dist:local     # package Mike.app WITH the whole stack inside (unsigned)
-npm run e2e:local      # same first-run e2e against the PACKAGED app
+The supervisor starts Postgres, GoTrue, PostgREST, an authenticated server-only
+Supabase gateway, the backend and the Next.js frontend on loopback ports
+42810–42815. The managed model runtime uses 42816 and its own model directory.
+Per-install credentials are generated locally; no shared placeholder key grants
+gateway access. The frontend uses a same-origin API proxy with cookie sessions.
+Service environments exclude the launcher's provider keys and reporting settings.
+The workflow catalog ships in the app and requires no startup network request.
+
+Documents use filesystem storage with expiring signed upload/download URLs. Local
+guest credentials, service secrets, the database and logs stay in application data.
+Local inference runs on the Mac. Users who explicitly enable external research,
+connectors or other providers can send data to those services.
+
+Privileged download and model management APIs are restricted to exact bundled
+shell pages in the main frame. The local product receives only narrow guest-login
+and ready-model conveniences; remote pages and child frames cannot manage models.
+
+## Native shell
+
+The shell provides a Mac menu bar, window persistence, a single-instance guard,
+context menus, downloads, fenced OAuth popups and external links in the default
+browser. Child popup windows do not receive the privileged preload.
+
+| Shortcut | Action |
+| --- | --- |
+| ⌘N | New chat |
+| ⌘1–⌘6 | Assistant, Projects, Library, Tabular Review, Workflows, History |
+| ⌘, | Product settings |
+| ⌘⇧, | Change server |
+| ⌘⇧H | Home |
+
+Server overrides use this order: `--server-url=<url>`, `MIKE_SERVER_URL`, saved
+settings, then the hosted default. A complete build with no saved choice opens
+the welcome screen. `--local` and saved local mode skip that chooser.
+
+Automation can set `MIKE_DOWNLOAD_DIR`, `MIKE_E2E_CAPTURE_EXTERNAL` and
+`MIKE_E2E_DOWNLOAD_LOG` to isolate downloads and capture external-link/download
+behavior. Never point a disposable test at real user data.
+
+## Public release: signing and notarization
+
+A simple public download-and-run experience requires an Apple **Developer ID
+Application** identity with its private key and notarization credentials. These
+credentials were unavailable during this implementation; unsigned local testing
+does not establish Gatekeeper acceptance.
+
+After fetching, building and staging the complete app, configure the identity in
+the keychain (or `CSC_LINK` / `CSC_KEY_PASSWORD` for CI) and provide either
+`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`, or the supported App
+Store Connect notarization key variables. Keep credentials outside source control.
+Then run:
+
+```sh
+npm run dist:signed --prefix desktop
+codesign --verify --deep --strict --verbose=2 desktop/dist/mac-arm64/Mike.app
+xcrun stapler validate desktop/dist/mac-arm64/Mike.app
+spctl -a -vvv -t install desktop/dist/mac-arm64/Mike.app
 ```
 
-On a first launch with no saved choice, a build that carries the stack shows
-a welcome chooser — **Start on this Mac / Use Mike Cloud / connect
-to your own server** — so local-first needs zero knowledge of shortcuts.
-Any explicit signal (`--server-url=`, `--local`, or a previously saved
-choice) skips the chooser, so automation and returning users never see it.
+`dist:signed` delegates to `dist:local:signed`. The config generator requires the
+complete staged stack, discovers nested Mach-O binaries including the inference
+runtime, and adds them to the hardened-runtime signing configuration. It produces
+Apple Silicon DMG and ZIP assets and requests notarization. Preserve native dylib
+symlinks while packaging: repairing a sealed application after signing would
+invalidate its signature.
 
 Known limits (deliberate v1 scope): password reset by email needs an SMTP
 server, so it's unavailable in local mode (stated on the connect screen);
@@ -408,3 +403,14 @@ can't be driven over CDP — menu coverage is manual.
 - **`mike://` deep links** — the email-change confirmation link still opens in
   the browser; a protocol handler would keep it in-app.
 - Native drag-out of documents, dock badge for running reviews — nice follow-ups.
+
+Before publishing, download the signed artifact onto a separate Mac and verify
+first launch, model installation, offline relaunch, document/chat tasks, cancelled
+download recovery and upgrades preserving local data. Auto-update and `mike://`
+deep links remain follow-up work. No unsigned artifact should be presented as the
+finished public release.
+
+## Icon
+
+The icon derives from the product's glass asterisk. Regenerate it with
+`npm run icon --prefix desktop`; `assets/icon.html` is the source.
