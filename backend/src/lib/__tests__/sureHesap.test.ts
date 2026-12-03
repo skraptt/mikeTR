@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SureHesabiHatasi, sureHesapla, tarihYazisi } from "../sureHesap";
+import { runSureHesabi } from "../../modules/chat/engine/tools/hesapTools";
 
 const son = (args: Parameters<typeof sureHesapla>[0]) => sureHesapla(args).sonGun;
 
@@ -82,7 +83,6 @@ describe("sureHesapla", () => {
 
 describe("calculate_deadline tool", () => {
   it("returns the last day with steps, and an error instead of throwing on bad input", async () => {
-    const { runSureHesabi } = await import("../../modules/chat/engine/tools/hesapTools");
     const ok = JSON.parse(runSureHesabi({ baslangic: "2026-07-10", sure: 2, birim: "hafta", rejim: "hmk" }));
     expect(ok).toMatchObject({ son_gun: "2026-09-07", son_gun_yazili: "7 Eylül 2026 Pazartesi" });
     expect(ok.adimlar.length).toBeGreaterThan(1);

@@ -383,7 +383,7 @@ describe("GET /models/opencode-go", () => {
     it("honors OPENCODE_GO_BASE_URL like the chat adapter", async () => {
         process.env.OPENCODE_GO_BASE_URL = "http://localhost:4242/v1/";
         const fetchMock = vi.fn(
-            async () =>
+            async (_url: string | URL | Request, _init?: RequestInit) =>
                 new Response(JSON.stringify({ data: [] }), { status: 200 }),
         );
         vi.stubGlobal("fetch", fetchMock);

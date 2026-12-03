@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HarcHesabiHatasi, harcHesapla } from "../harcHesap";
+import { runHarcHesabi } from "../../modules/chat/engine/tools/hesapTools";
 
 describe("harcHesapla", () => {
   it("charges the application fee and a quarter of the proportional fee on a money claim", () => {
@@ -35,7 +36,6 @@ describe("harcHesapla", () => {
 
 describe("calculate_court_fees tool", () => {
   it("returns the items and totals, and an error instead of throwing", async () => {
-    const { runHarcHesabi } = await import("../../modules/chat/engine/tools/hesapTools");
     expect(JSON.parse(runHarcHesabi({ mahkeme: "asliye", deger: 1000000 }))).toMatchObject({ acilista_odenecek: 17809.5 });
     expect(JSON.parse(runHarcHesabi({ mahkeme: "ağır ceza" }))).toHaveProperty("hata");
   });
