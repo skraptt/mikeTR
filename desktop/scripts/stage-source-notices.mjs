@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
+const SOURCE_REPOSITORY = "https://github.com/skraptt/mikeTR";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const [destination, nativeNotices] = process.argv.slice(2);
 if (!destination || !nativeNotices) throw new Error("Usage: stage-source-notices.mjs APP_DIR NATIVE_NOTICES_DIR");
@@ -23,10 +24,12 @@ await fs.cp(nativeNotices, path.join(destination, "service-notices"), { recursiv
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
 const dirty = execFileSync("git", ["status", "--porcelain", "--untracked-files=no"], { cwd: repo, encoding: "utf8" }).trim().length > 0;
 await fs.writeFile(path.join(destination, "SOURCE.json"), JSON.stringify({
-  product: "Mike", license: "AGPL-3.0-only",
-  repository: "https://github.com/Open-Legal-Products/mike",
-  commit, source: `https://github.com/Open-Legal-Products/mike/tree/${commit}`,
-  sourceArchive: `https://github.com/Open-Legal-Products/mike/archive/${commit}.tar.gz`,
+  // mikeTR is a fork: the build commit lives in the fork's repository, not upstream Mike's.
+  product: "mikeTR", license: "AGPL-3.0-only",
+  repository: SOURCE_REPOSITORY,
+  commit, source: `${SOURCE_REPOSITORY}/tree/${commit}`,
+  sourceArchive: `${SOURCE_REPOSITORY}/archive/${commit}.tar.gz`,
+  upstream: "https://github.com/Open-Legal-Products/mike",
   workingTreeModified: dirty, nativeServices: manifest.sources,
 }, null, 2) + "\n");
 console.log(`Staged Mike license, source identity and ${manifest.sources.length} service notices`);
