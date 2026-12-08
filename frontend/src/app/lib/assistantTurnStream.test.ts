@@ -734,6 +734,17 @@ describe("CourtListener frames", () => {
     ]);
   });
 
+  it("records a calculation result and drops a malformed one", async () => {
+    const sonuc = { type: "hesap_sonucu", arac: "sure_hesapla", sonuc: { sonGun: "2026-12-14" } };
+    expect(
+      await eventsOf([
+        sonuc,
+        { type: "hesap_sonucu", arac: "sure_hesapla" },
+        { type: "hesap_sonucu", arac: 7, sonuc: {} },
+      ]),
+    ).toEqual([sonuc]);
+  });
+
   it("reports a failed statute search without results", async () => {
     expect(
       await eventsOf([

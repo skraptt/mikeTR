@@ -1,7 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { downloadBlob, downloadDocumentFile } from "./downloadDocument";
+import { downloadBlob, downloadDocumentAsUdf, downloadDocumentFile } from "./downloadDocument";
 import { getDocumentFile } from "./mikeApi";
 vi.mock("./mikeApi", () => ({ getDocumentFile: vi.fn() }));
+const docxToUdfBlob = vi.hoisted(() => vi.fn(async () => new Blob(["udf"])));
+vi.mock("@/shared/lib/udf", () => ({ docxToUdfBlob }));
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 it("uses the server filename, downloads bytes and releases the URL", async () => {
     vi.useFakeTimers();
@@ -30,4 +32,19 @@ it("cleans up even if clicking fails", () => {
     expect(document.querySelector('a[download]')).toBeNull();
     vi.runAllTimers();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:failed");
+});
+it("downloads a Word document as a .udf file named after it", async () => {
+    vi.useFakeTimers();
+    const blob = new Blob(["docx"]);
+    URL.createObjectURL = vi.fn(() => "blob:udf");
+    URL.revokeObjectURL = vi.fn();
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+    vi.mocked(getDocumentFile).mockResolvedValue({ blob, filename: "Dilekce.DOCX" });
+    await downloadDocumentAsUdf("doc", "v");
+    vi.mocked(getDocumentFile).mockResolvedValue({ blob, filename: "" });
+    await downloadDocumentAsUdf("doc", null, "ihtarname.docx");
+    await downloadDocumentAsUdf("doc");
+    expect(names).toEqual(["Dilekce.udf", "ihtarname.udf", "document.udf"]);
+    expect(docxToUdfBlob).toHaveBeenCalledWith(blob);
 });
